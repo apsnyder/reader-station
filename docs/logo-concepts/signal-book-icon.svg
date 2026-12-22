@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Reader Station — Signal Book">
+
+  <rect width="128" height="128" rx="28" fill="#141d24"/>
+  <g fill="#7bf1ca">
+    <path d="M31 34Q31 31 34 31C42 32 49 36 54 42V87Q45 79 31 77Z"/>
+    <path d="M97 34Q97 31 94 31C86 32 79 36 74 42V87Q83 79 97 77Z"/>
+  </g>
+  <path d="M20 47V88Q39 88 52 98M108 47V88Q89 88 76 98" stroke="#7bf1ca" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <g fill="#f5537b"><circle cx="64" cy="27" r="6.5"/><rect x="59" y="41" width="10" height="65" rx="5"/></g>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Reader Station",
+  "version": "1.0.4",
+  "description": "Add feeds and bookmarks, and load articles in the browser profile where you signed in.",
+  "permissions": ["activeTab", "scripting"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
+  },
+  "action": { "default_title": "Reader Station", "default_popup": "permission.html" },
+  "content_scripts": [{
+    "matches": ["https://reader.invalid/*"],
+    "js": ["bridge.js"],
+    "run_at": "document_start"
+  }]
+}

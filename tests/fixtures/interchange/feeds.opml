@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Synthetic subscription export</title></head>
+  <body>
+    <outline text="Technology &amp; science">
+      <outline title="Développement">
+        <outline text="Go &amp; tools" type="rss" xmlUrl="https://go.dev/blog/feed.atom"/>
+        <outline text="Missing feed URL" type="atom"/>
+      </outline>
+      <outline text="Empty subscription folder"/>
+    </outline>
+    <outline text="Other placement">
+      <outline text="Duplicate" type="rss" xmlUrl="https://go.dev/blog/feed.atom#duplicate"/>
+    </outline>
+    <outline text="External include" type="include" url="https://example.org/private.opml"/>
+  </body>
+</opml>

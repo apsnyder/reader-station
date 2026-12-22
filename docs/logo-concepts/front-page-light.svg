@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 745.28 128" role="img" aria-label="Reader Station — Front Page">
+<defs><linearGradient id="cover" x1="0" y1="0" x2="0.38" y2="1"><stop stop-color="#33865e"/><stop offset="1" stop-color="#0d5239"/></linearGradient><linearGradient id="mint" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#efffe8"/><stop offset="1" stop-color="#a1e5bd"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="0.22" y2="1"><stop stop-color="#ed2c60"/><stop offset="1" stop-color="#bd1345"/></linearGradient><linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#344c40"/><stop offset="1" stop-color="#20372c"/></linearGradient><linearGradient id="berry" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d71d52"/><stop offset="1" stop-color="#b91642"/></linearGradient></defs>
+  <path fill="url(#cover)" d="M6 27Q6 16 17 16H94Q105 16 105 27V38H117Q123 38 123 44V97Q123 113 107 113H23Q6 113 6 96Z"/>
+  <path fill="url(#mint)" d="M14 36H97V96Q97 101 99 105H24Q14 105 14 95Z"/>
+  <path fill="#96d9b5" d="M105 46H115V98Q115 105 110 105Q105 105 105 98Z"/>
+  <path fill="url(#red)" d="M6 37V26Q6 15 17 15H94Q105 15 105 26V37Z"/>
+  <rect x="22" y="46" width="40" height="40" rx="5" fill="url(#cover)"/>
+  <circle cx="32" cy="76" r="3.6" fill="#ecffe8"/>
+  <path d="M30 55A23 23 0 0 1 53 78M30 65A13 13 0 0 1 43 78" fill="none" stroke="#ecffe8" stroke-width="5.2"/>
+  <path d="M72 50H86M72 66H86M72 82H86M26 96H86" stroke="#257450" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(153 38) scale(0.52)"><g fill="url(#ink)" fill-rule="evenodd">
+    <path transform="translate(0 0)" d="M0 100V0H65Q101 0 101 34Q101 58 79 65L106 100H74L49 68H25V100ZM25 22V47H63Q76 47 76 34Q76 22 63 22Z"/>
+    <path transform="translate(114 0)" d="M89 52Q89 73 68 73H23Q23 82 32 82H84V100H26Q0 100 0 74V56Q0 30 26 30H66Q89 30 89 52ZM23 58H59Q66 58 66 53Q66 47 59 47H32Q23 47 23 58Z"/>
+    <path transform="translate(211 0)" d="M5 30H58Q83 30 83 52V100H22Q0 100 0 78Q0 56 23 56H60V55Q60 47 51 47H5ZM60 72H30Q23 72 23 78Q23 84 30 84H60Z"/>
+    <path transform="translate(302 0)" d="M64 0H87V100H30Q0 100 0 71V59Q0 30 30 30H64ZM64 50H36Q23 50 23 63V67Q23 80 36 80H64Z"/>
+    <path transform="translate(397 0)" d="M89 52Q89 73 68 73H23Q23 82 32 82H84V100H26Q0 100 0 74V56Q0 30 26 30H66Q89 30 89 52ZM23 58H59Q66 58 66 53Q66 47 59 47H32Q23 47 23 58Z"/>
+    <path transform="translate(494 0)" d="M0 100V58Q0 30 29 30H60V51H35Q23 51 23 63V100Z"/>
+  </g><g transform="translate(592 0)"><g fill="url(#berry)" fill-rule="evenodd">
+    <path transform="translate(0 0)" d="M96 0V22H34Q25 22 25 31Q25 39 34 39H68Q100 39 100 69Q100 100 68 100H3V78H66Q75 78 75 69Q75 61 66 61H32Q0 61 0 31Q0 0 32 0Z"/>
+    <path transform="translate(108 0)" d="M0 8H23V30H58V50H23V69Q23 80 34 80H59V100H29Q0 100 0 72Z"/>
+    <path transform="translate(175 0)" d="M5 30H58Q83 30 83 52V100H22Q0 100 0 78Q0 56 23 56H60V55Q60 47 51 47H5ZM60 72H30Q23 72 23 78Q23 84 30 84H60Z"/>
+    <path transform="translate(266 0)" d="M0 8H23V30H58V50H23V69Q23 80 34 80H59V100H29Q0 100 0 72Z"/>
+    <path transform="translate(333 0)" d="M0 100V30H24V100ZM0 18V0H24V18Z"/>
+    <path transform="translate(365 0)" d="M30 30H58Q88 30 88 60V70Q88 100 58 100H30Q0 100 0 70V60Q0 30 30 30ZM36 50Q23 50 23 63V67Q23 80 36 80H52Q65 80 65 67V63Q65 50 52 50Z"/>
+    <path transform="translate(461 0)" d="M0 100V30H60Q86 30 86 56V100H63V60Q63 50 53 50H23V100Z"/>
+  </g></g></g>
+</svg>

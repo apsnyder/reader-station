@@ -1,0 +1,9 @@
+{
+  "name": "reader-station-safari",
+  "version": "1.0.4",
+  "private": true,
+  "scripts": {
+    "bundle": "mkdir -p dist && cp *.js *.html manifest.json dist/ && cp node_modules/@mozilla/readability/Readability.js node_modules/@mozilla/readability/LICENSE.md dist/"
+  },
+  "dependencies": { "@mozilla/readability": "0.6.0" }
+}

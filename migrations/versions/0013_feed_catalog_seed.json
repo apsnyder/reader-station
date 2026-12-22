@@ -1,0 +1,3178 @@
+[
+  {
+    "url": "https://arstechnica.com/feed/",
+    "website": "https://arstechnica.com/",
+    "name": "Ars Technica",
+    "description": "Reporting on computing, science, security, and technology policy.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "science",
+      "security",
+      "policy"
+    ]
+  },
+  {
+    "url": "https://www.theverge.com/rss/index.xml",
+    "website": "https://www.theverge.com/",
+    "name": "The Verge",
+    "description": "Technology news, consumer electronics reviews, and reporting on media and culture.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets",
+      "media"
+    ]
+  },
+  {
+    "url": "https://www.macstories.net/feed/",
+    "website": "https://www.macstories.net/",
+    "name": "MacStories",
+    "description": "Coverage of Apple platforms, apps, productivity, and automation.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios",
+      "shortcuts"
+    ]
+  },
+  {
+    "url": "https://stratechery.com/feed/",
+    "website": "https://stratechery.com/",
+    "name": "Stratechery",
+    "description": "Ben Thompson’s analysis of technology companies, business models, and media.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "business",
+      "strategy",
+      "media"
+    ]
+  },
+  {
+    "url": "https://9to5mac.com/feed/",
+    "website": "https://9to5mac.com/",
+    "name": "9to5Mac",
+    "description": "Apple news, product reports, and guides for Mac, iPhone, and iPad.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://daringfireball.net/feeds/main",
+    "website": "https://daringfireball.net/",
+    "name": "Daring Fireball",
+    "description": "John Gruber’s commentary on Apple, software, design, and media.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "design",
+      "media"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/news.rss",
+    "website": "https://www.bloomberg.com/",
+    "name": "Bloomberg News",
+    "description": "Bloomberg’s top stories across business, markets, and the economy.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "finance",
+      "markets",
+      "economy"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/markets/news.rss",
+    "website": "https://www.bloomberg.com/markets",
+    "name": "Bloomberg Markets",
+    "description": "Reporting on stocks, bonds, currencies, commodities, and global markets.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "finance",
+      "markets",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/economics/news.rss",
+    "website": "https://www.bloomberg.com/economics",
+    "name": "Bloomberg Economics",
+    "description": "Economic data, monetary policy, and global macroeconomic news.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "central banks"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/technology/news.rss",
+    "website": "https://www.bloomberg.com/technology",
+    "name": "Bloomberg Technology",
+    "description": "Technology industry coverage and reporting on companies, startups, and AI.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "business",
+      "ai",
+      "startups"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/politics/news.rss",
+    "website": "https://www.bloomberg.com/politics",
+    "name": "Bloomberg Politics",
+    "description": "Political news and policy coverage from Bloomberg.",
+    "kind": "rss",
+    "keywords": [
+      "politics",
+      "business",
+      "policy"
+    ]
+  },
+  {
+    "url": "https://www.bloomberg.com/feeds/crypto/news.rss",
+    "website": "https://www.bloomberg.com/crypto",
+    "name": "Bloomberg Crypto",
+    "description": "Reporting on crypto markets, companies, policy, and regulation.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "crypto",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+    "website": "https://www.wsj.com/",
+    "name": "WSJ World News",
+    "description": "International news and geopolitics from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness",
+    "website": "https://www.wsj.com/business",
+    "name": "WSJ Business",
+    "description": "Corporate and industry news from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "business",
+      "companies"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
+    "website": "https://www.wsj.com/finance",
+    "name": "WSJ Markets",
+    "description": "Markets and investment news from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "markets",
+      "investing",
+      "finance"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSWSJD",
+    "website": "https://www.wsj.com/tech",
+    "name": "WSJ Technology",
+    "description": "Technology companies, gadgets, and digital trends from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "technology",
+      "tech",
+      "ai"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSOpinion",
+    "website": "https://www.wsj.com/opinion",
+    "name": "WSJ Opinion",
+    "description": "Editorials and opinion columns from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "opinion",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://feeds.content.dowjones.io/public/rss/RSSLifestyle",
+    "website": "https://www.wsj.com/lifestyle",
+    "name": "WSJ Lifestyle",
+    "description": "Lifestyle and culture coverage from The Wall Street Journal.",
+    "kind": "rss",
+    "keywords": [
+      "wall street journal",
+      "wsj",
+      "lifestyle",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://www.ft.com/rss/home/international",
+    "website": "https://www.ft.com/",
+    "name": "Financial Times",
+    "description": "International business, markets, and economic reporting.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "finance",
+      "economy",
+      "markets",
+      "world"
+    ]
+  },
+  {
+    "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+    "website": "https://www.cnbc.com/",
+    "name": "CNBC Top News",
+    "description": "Top business headlines, market developments, and economic news.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "finance",
+      "economy",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://techcrunch.com/feed/",
+    "website": "https://techcrunch.com/",
+    "name": "TechCrunch",
+    "description": "Coverage of startups, funding, and the technology industry.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "business",
+      "startups",
+      "venture capital",
+      "ai"
+    ]
+  },
+  {
+    "url": "https://www.technologyreview.com/feed/",
+    "website": "https://www.technologyreview.com/",
+    "name": "MIT Technology Review",
+    "description": "Reporting on emerging technologies, artificial intelligence, biotech, and climate.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "ai",
+      "science",
+      "climate"
+    ]
+  },
+  {
+    "url": "https://news.ycombinator.com/rss",
+    "website": "https://news.ycombinator.com/",
+    "name": "Hacker News",
+    "description": "Top submissions from Y Combinator’s technology and startup community.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "programming",
+      "startups",
+      "science"
+    ]
+  },
+  {
+    "url": "https://blog.github.com/feed/",
+    "website": "https://github.blog/",
+    "name": "The GitHub Blog",
+    "description": "GitHub product updates, software engineering articles, and open-source news.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "programming",
+      "git",
+      "open source",
+      "ai"
+    ]
+  },
+  {
+    "url": "https://openai.com/news/rss.xml",
+    "website": "https://openai.com/news/",
+    "name": "OpenAI News",
+    "description": "OpenAI research, product, and company announcements.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "artificial intelligence",
+      "ai",
+      "research"
+    ]
+  },
+  {
+    "url": "https://simonwillison.net/atom/everything/",
+    "website": "https://simonwillison.net/",
+    "name": "Simon Willison’s Weblog",
+    "description": "Simon Willison’s writing and links on language models, software, and open data.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "programming",
+      "ai",
+      "llm",
+      "python"
+    ]
+  },
+  {
+    "url": "https://huggingface.co/blog/feed.xml",
+    "website": "https://huggingface.co/blog",
+    "name": "Hugging Face Blog",
+    "description": "Model releases, tutorials, and research from the Hugging Face community.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "artificial intelligence",
+      "ai",
+      "open source"
+    ]
+  },
+  {
+    "url": "https://blog.google/rss/",
+    "website": "https://blog.google/",
+    "name": "Google The Keyword",
+    "description": "Product updates and company announcements from Google.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "google",
+      "ai",
+      "android"
+    ]
+  },
+  {
+    "url": "https://go.dev/blog/feed.atom",
+    "website": "https://go.dev/blog/",
+    "name": "Google Go Blog",
+    "description": "Go releases, engineering techniques, and updates from the Go project.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "programming",
+      "golang",
+      "open source"
+    ]
+  },
+  {
+    "url": "https://newsletter.pragmaticengineer.com/feed",
+    "website": "https://newsletter.pragmaticengineer.com/",
+    "name": "The Pragmatic Engineer",
+    "description": "Reporting and analysis on software engineering and technology companies.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "business",
+      "engineering",
+      "software",
+      "careers"
+    ]
+  },
+  {
+    "url": "https://cdn.atp.fm/rss/public?oe54y2z3",
+    "website": "https://atp.fm/rss",
+    "name": "Accidental Tech Podcast",
+    "description": "Technology news, products, and industry coverage from Accidental Tech Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://relay.fm/analogue/feed",
+    "website": "https://www.relay.fm/analogue/feed",
+    "name": "Analog(ue)",
+    "description": "Technology news, products, and industry coverage from Analog(ue).",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://www.cnet.com/rss/news/",
+    "website": "https://www.cnet.com/rss/news/",
+    "name": "News – CNET",
+    "description": "Technology news, products, and industry coverage from News.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://relay.fm/clockwise/feed",
+    "website": "https://www.relay.fm/clockwise/feed",
+    "name": "Clockwise",
+    "description": "Technology news, products, and industry coverage from Clockwise.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/TechCrunch",
+    "website": "http://feeds.feedburner.com/TechCrunch",
+    "name": "Crunch Hype",
+    "description": "Technology news, products, and industry coverage from Crunch Hype.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://www.engadget.com/rss.xml",
+    "website": "https://www.engadget.com/rss.xml",
+    "name": "Engadget - Technology News & Expert Reviews",
+    "description": "Technology news, products, and industry coverage from Engadget.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://gizmodo.com/feed",
+    "website": "https://gizmodo.com/rss",
+    "name": "Gizmodo",
+    "description": "Technology news, products, and industry coverage from Gizmodo.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://lifehacker.com/feed/rss",
+    "website": "https://lifehacker.com/rss",
+    "name": "Lifehacker",
+    "description": "Technology news, products, and industry coverage from Lifehacker.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "name": "NYT > Technology",
+    "description": "Technology news, products, and industry coverage from NYT > Technology.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://readwrite.com/feed/",
+    "website": "https://readwrite.com/feed/",
+    "name": "ReadWrite",
+    "description": "Technology news, products, and industry coverage from ReadWrite.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/replyall",
+    "website": "https://feeds.megaphone.fm/replyall",
+    "name": "Reply All",
+    "description": "Technology news, products, and industry coverage from Reply All.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://relay.fm/rocket/feed",
+    "website": "https://www.relay.fm/rocket/feed",
+    "name": "Rocket",
+    "description": "Technology news, products, and industry coverage from Rocket.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://rss.slashdot.org/Slashdot/slashdotMain",
+    "website": "http://rss.slashdot.org/Slashdot/slashdotMain",
+    "name": "Slashdot",
+    "description": "Technology news, products, and industry coverage from Slashdot.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/vergecast",
+    "website": "https://feeds.megaphone.fm/vergecast",
+    "name": "The Vergecast",
+    "description": "Technology news, products, and industry coverage from The Vergecast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://feeds.twit.tv/twit.xml",
+    "website": "https://feeds.twit.tv/twit.xml",
+    "name": "This Week in Tech (Audio)",
+    "description": "Technology news, products, and industry coverage from This Week in Tech (Audio).",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&query=tag:security",
+    "website": "http://www.theregister.co.uk/security/headlines.atom",
+    "name": "The Register Security",
+    "description": "Information security reporting from The Register.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&content=node",
+    "website": "https://www.theregister.com/headlines.rss",
+    "name": "The Register",
+    "description": "Enterprise IT, infrastructure, and technology news from The Register.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "tech",
+      "gadgets"
+    ]
+  },
+  {
+    "url": "https://www.apple.com/newsroom/rss-feed.rss",
+    "website": "https://www.apple.com/newsroom/rss-feed.rss",
+    "name": "Apple Newsroom",
+    "description": "Apple news and coverage of its products from Apple Newsroom.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://appleinsider.com/rss/news/",
+    "website": "https://appleinsider.com/rss/news/",
+    "name": "AppleInsider News",
+    "description": "Apple news and coverage of its products from AppleInsider News.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://www.cultofmac.com/feed",
+    "website": "https://www.cultofmac.com/feed",
+    "name": "Cult of Mac",
+    "description": "Apple news and coverage of its products from Cult of Mac.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://feeds.macrumors.com/MacRumors-Mac",
+    "website": "http://feeds.macrumors.com/MacRumors-Mac",
+    "name": "MacRumors: Mac News and Rumors - Mac Blog",
+    "description": "Apple news and coverage of its products from MacRumors: Mac News and Rumors.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://www.macworld.com/feed",
+    "website": "https://www.macworld.com/index.rss",
+    "name": "Macworld",
+    "description": "Apple news and coverage of its products from Macworld.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://marco.org/rss",
+    "website": "https://marco.org/rss",
+    "name": "Marco.org",
+    "description": "Apple news and coverage of its products from Marco.org.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/osxdaily",
+    "website": "http://feeds.feedburner.com/osxdaily",
+    "name": "OS X Daily",
+    "description": "Apple news and coverage of its products from OS X Daily.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://loopinsight.com/feed/",
+    "website": "https://www.loopinsight.com/feed",
+    "name": "The Loop",
+    "description": "Apple news and coverage of its products from The Loop.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/TheiPhoneBlog",
+    "website": "http://feeds.feedburner.com/TheiPhoneBlog",
+    "name": "iMore - The #1 iPhone, iPad, and iPod touch blog",
+    "description": "Apple news and coverage of its products from iMore.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "mac",
+      "ios"
+    ]
+  },
+  {
+    "url": "https://www.investing.com/rss/news.rss",
+    "website": "https://www.investing.com/rss/news.rss",
+    "name": "All News",
+    "description": "Business, markets, and economic news from All News.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://seekingalpha.com/market_currents.xml",
+    "website": "https://seekingalpha.com/market_currents.xml",
+    "name": "Breaking News on Seeking Alpha",
+    "description": "Business, markets, and economic news from Breaking News on Seeking Alpha.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://feeds.simplecast.com/wgl4xEgL",
+    "website": "https://feeds.simplecast.com/wgl4xEgL",
+    "name": "EconTalk",
+    "description": "Business, markets, and economic news from EconTalk.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://economictimes.indiatimes.com/rssfeedsdefault.cms",
+    "website": "https://economictimes.indiatimes.com/rssfeedsdefault.cms",
+    "name": "Economic Times",
+    "description": "Business, markets, and economic news from Economic Times.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://www.forbes.com/business/feed/",
+    "website": "https://www.forbes.com/business/feed/",
+    "name": "Forbes - Business",
+    "description": "Business, markets, and economic news from Forbes.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://fortune.com/feed/fortune-feeds/?id=3230629",
+    "website": "https://fortune.com/feed",
+    "name": "Fortune | FORTUNE",
+    "description": "Business, markets, and economic news from Fortune.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://feeds.npr.org/510289/podcast.xml",
+    "website": "https://feeds.npr.org/510289/podcast.xml",
+    "name": "Planet Money",
+    "description": "Business, markets, and economic news from Planet Money.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/Mixergy-main-podcast",
+    "website": "https://feeds.feedburner.com/Mixergy-main-podcast",
+    "name": "Startup Stories - Mixergy",
+    "description": "Business, markets, and economic news from Startup Stories.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://tim.blog/feed/",
+    "website": "https://tim.blog/feed/",
+    "name": "The Blog of Author Tim Ferriss",
+    "description": "Business, markets, and economic news from The Blog of Author Tim Ferriss.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/18353/destinations/12167.xml",
+    "website": "https://ducttape.libsyn.com/rss",
+    "name": "The Duct Tape Marketing Podcast",
+    "description": "Business, markets, and economic news from The Duct Tape Marketing Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "economy",
+      "finance",
+      "markets"
+    ]
+  },
+  {
+    "url": "https://feld.com/tags/blog/index.xml",
+    "website": "https://feld.com/archives/tag/blog/feed",
+    "name": "Blog on Feld Thoughts",
+    "description": "Startup and entrepreneurship coverage from Blog on Feld Thoughts.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/entrepreneur/latest",
+    "website": "http://feeds.feedburner.com/entrepreneur/latest",
+    "name": "Entrepreneur – Latest",
+    "description": "Startup and entrepreneurship coverage from Entrepreneur.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://feld.com/index.xml",
+    "website": "https://feld.com/feed",
+    "name": "Feld Thoughts",
+    "description": "Startup and entrepreneurship coverage from Feld Thoughts.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://www.inc.com/rss/",
+    "website": "https://www.inc.com/rss/",
+    "name": "Inc.com",
+    "description": "Startup and entrepreneurship coverage from Inc.com.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://rss.art19.com/masters-of-scale",
+    "website": "https://rss.art19.com/masters-of-scale",
+    "name": "Masters of Scale",
+    "description": "Startup and entrepreneurship coverage from Masters of Scale.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://www.producthunt.com/feed",
+    "website": "https://www.producthunt.com/feed",
+    "name": "Product Hunt — The best new products, every day",
+    "description": "Startup and entrepreneurship coverage from Product Hunt — The best new products, every day.",
+    "kind": "atom",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://feeds2.feedburner.com/SmallBusinessTrends",
+    "website": "https://feeds2.feedburner.com/SmallBusinessTrends",
+    "name": "Small Business Trends",
+    "description": "Startup and entrepreneurship coverage from Small Business Trends.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://steveblank.com/feed/",
+    "website": "https://steveblank.com/feed/",
+    "name": "Steve Blank",
+    "description": "Startup and entrepreneurship coverage from Steve Blank.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://www.intercom.com/blog/feed",
+    "website": "https://www.intercom.com/blog/feed",
+    "name": "The Intercom Blog",
+    "description": "Startup and entrepreneurship coverage from The Intercom Blog.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://feeds.transistor.fm/the-startup-junkies-podcast",
+    "website": "https://startupjunkie.libsyn.com/rss",
+    "name": "The Startup Junkies Podcast",
+    "description": "Startup and entrepreneurship coverage from The Startup Junkies Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/venturebeat/SZYF",
+    "website": "https://feeds.feedburner.com/venturebeat/SZYF",
+    "name": "VentureBeat",
+    "description": "Startup and entrepreneurship coverage from VentureBeat.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "startups",
+      "venture capital"
+    ]
+  },
+  {
+    "url": "https://medium.com/feed/better-programming",
+    "website": "https://medium.com/feed/better-programming",
+    "name": "Better Programming - Medium",
+    "description": "Software development articles from Better Programming.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.codenewbie.org/cnpodcast.xml",
+    "website": "http://feeds.codenewbie.org/cnpodcast.xml",
+    "name": "CodeNewbie",
+    "description": "Software development articles from CodeNewbie.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.simplecast.com/dLRotFGk",
+    "website": "https://feeds.simplecast.com/dLRotFGk",
+    "name": "Developer Tea",
+    "description": "Software development articles from Developer Tea.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://engineering.fb.com/feed/",
+    "website": "https://engineering.fb.com/feed/",
+    "name": "Engineering at Meta",
+    "description": "Software development articles from Engineering at Meta.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://slack.engineering/feed/",
+    "website": "https://slack.engineering/feed",
+    "name": "Engineering at Slack",
+    "description": "Software development articles from Engineering at Slack.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://www.etsy.com/codeascraft/rss",
+    "website": "https://codeascraft.com/feed/atom/",
+    "name": "Etsy Engineering | Code as Craft",
+    "description": "Software development articles from Etsy Engineering.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.twit.tv/floss.xml",
+    "website": "https://feeds.twit.tv/floss.xml",
+    "name": "FLOSS Weekly (Audio)",
+    "description": "Software development articles from FLOSS Weekly (Audio).",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://about.gitlab.com/atom.xml",
+    "website": "https://about.gitlab.com/atom.xml",
+    "name": "GitLab",
+    "description": "Software development articles from GitLab.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/GDBcode",
+    "website": "http://feeds.feedburner.com/GDBcode",
+    "name": "Google Developers Blog",
+    "description": "Software development articles from Google Developers Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://medium.com/feed/hackernoon",
+    "website": "https://medium.com/feed/hackernoon",
+    "name": "HackerNoon.com - Medium",
+    "description": "Software development articles from HackerNoon.com.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.simplecast.com/gvtxUiIf",
+    "website": "https://feeds.simplecast.com/gvtxUiIf",
+    "name": "Hanselminutes with Scott Hanselman",
+    "description": "Software development articles from Hanselminutes with Scott Hanselman.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feed.infoq.com",
+    "website": "https://feed.infoq.com",
+    "name": "InfoQ",
+    "description": "Software development articles from InfoQ.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://blog.jooq.org/feed/",
+    "website": "https://blog.jooq.org/feed",
+    "name": "Java, SQL and jOOQ.",
+    "description": "Software development articles from Java, SQL and jOOQ.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://www.joelonsoftware.com/feed/",
+    "website": "https://www.joelonsoftware.com/feed/",
+    "name": "Joel on Software",
+    "description": "Software development articles from Joel on Software.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://martinfowler.com/feed.atom",
+    "website": "https://martinfowler.com/feed.atom",
+    "name": "Martin Fowler",
+    "description": "Software development articles from Martin Fowler.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://buffer.com/resources/overflow/rss/",
+    "website": "https://buffer.com/resources/overflow/rss/",
+    "name": "Overflow - Buffer Resources",
+    "description": "Software development articles from Overflow.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://www.thecrazyprogrammer.com/category/programming/feed",
+    "website": "https://www.thecrazyprogrammer.com/category/programming/feed",
+    "name": "Programming Archives - The Crazy Programmer",
+    "description": "Software development articles from Programming Archives.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://www.programmingthrowdown.com/rss/pt.rss",
+    "website": "http://feeds.feedburner.com/ProgrammingThrowdown",
+    "name": "Programming Throwdown",
+    "description": "Software development articles from Programming Throwdown.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://robertheaton.com/feed.xml",
+    "website": "https://robertheaton.com/feed.xml",
+    "name": "Robert Heaton | Blog",
+    "description": "Software development articles from Robert Heaton.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.hanselman.com/ScottHanselman",
+    "website": "http://feeds.hanselman.com/ScottHanselman",
+    "name": "Scott Hanselman's Blog",
+    "description": "Software development articles from Scott Hanselman's Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/se-radio",
+    "website": "http://feeds.feedburner.com/se-radio",
+    "name": "Software Engineering Radio - The Podcast for Professional Software Developers",
+    "description": "Software development articles from Software Engineering Radio.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://developers.soundcloud.com/blog/blog.rss",
+    "website": "https://developers.soundcloud.com/blog/blog.rss",
+    "name": "SoundCloud Backstage Blog",
+    "description": "Software development articles from SoundCloud Backstage Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://stackabuse.com/rss/",
+    "website": "https://stackabuse.com/rss/",
+    "name": "Stack Abuse",
+    "description": "Software development articles from Stack Abuse.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://stackoverflow.blog/feed/",
+    "website": "https://stackoverflow.blog/feed/",
+    "name": "Stack Overflow Blog",
+    "description": "Software development articles from Stack Overflow Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://6figuredev.com/feed/",
+    "website": "http://6figuredev.com/feed/rss/",
+    "name": "The 6 Figure Developer",
+    "description": "Software development articles from The 6 Figure Developer.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://medium.com/feed/airbnb-engineering",
+    "website": "https://medium.com/feed/airbnb-engineering",
+    "name": "The Airbnb Tech Blog - Medium",
+    "description": "Software development articles from The Airbnb Tech Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://cynicaldeveloper.com/feed/podcast",
+    "website": "https://cynicaldeveloper.com/feed/podcast",
+    "name": "The Cynical Developer",
+    "description": "Software development articles from The Cynical Developer.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://blog.jetbrains.com/feed/",
+    "website": "https://blog.jetbrains.com/feed",
+    "name": "The JetBrains Blog",
+    "description": "Software development articles from The JetBrains Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.transistor.fm/productivity-in-tech-podcast",
+    "website": "https://feeds.transistor.fm/productivity-in-tech-podcast",
+    "name": "The PIT Show: Reflections and Interviews in the Tech World",
+    "description": "Software development articles from The PIT Show: Reflections and Interviews in the Tech World.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://rss.art19.com/the-stack-overflow-podcast",
+    "website": "https://feeds.simplecast.com/XA_851k3",
+    "name": "The Stack Overflow Podcast",
+    "description": "Software development articles from The Stack Overflow Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://thewomenintechshow.com/category/podcast/feed/",
+    "website": "https://thewomenintechshow.com/category/podcast/feed/",
+    "name": "The Women in Tech Show: A Technical Podcast",
+    "description": "Software development articles from The Women in Tech Show: A Technical Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://overreacted.io/rss.xml",
+    "website": "https://overreacted.io/rss.xml",
+    "name": "overreacted — A blog by Dan Abramov",
+    "description": "Software development articles from overreacted — A blog by Dan Abramov.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/hacking-humans",
+    "website": "https://feeds.megaphone.fm/hacking-humans",
+    "name": "Hacking Humans",
+    "description": "Security news and analysis from Hacking Humans.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://audioboom.com/channels/4991893.rss",
+    "website": "https://audioboom.com/channels/4991893.rss",
+    "name": "ISF Podcast",
+    "description": "Security news and analysis from ISF Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://krebsonsecurity.com/feed/",
+    "website": "http://krebsonsecurity.com/feed/",
+    "name": "Krebs on Security",
+    "description": "Security news and analysis from Krebs on Security.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://feeds.redcircle.com/597cfd00-b29a-49c6-9622-03c8decfc35f",
+    "website": "https://malicious.life/feed/podcast/",
+    "name": "Malicious Life",
+    "description": "Security news and analysis from Malicious Life.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://risky.biz/feeds/risky-business/",
+    "website": "https://risky.biz/feeds/risky-business",
+    "name": "Risky Business",
+    "description": "Security news and analysis from Risky Business.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://www.schneier.com/feed/atom/",
+    "website": "http://www.schneier.com/blog/index.rdf",
+    "name": "Schneier on Security",
+    "description": "Security news and analysis from Schneier on Security.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://securityaffairs.com/feed",
+    "website": "http://securityaffairs.co/wordpress/feed",
+    "name": "Security Affairs",
+    "description": "Security news and analysis from Security Affairs.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "website": "http://thehackernews.com/feeds/posts/default",
+    "name": "The Hacker News",
+    "description": "Security news and analysis from The Hacker News.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://threatpost.com/feed/",
+    "website": "http://threatpost.com/feed",
+    "name": "Threatpost",
+    "description": "Security news and analysis from Threatpost.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://techcrunch.com/tag/cybersecurity/feed/",
+    "website": "https://techcrunch.com/tag/cybersecurity/feed/",
+    "name": "cybersecurity | TechCrunch",
+    "description": "Security news and analysis from cybersecurity.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://affordanything.com/feed/",
+    "website": "https://affordanything.com/feed/",
+    "name": "Afford Anything®",
+    "description": "Personal finance and investing articles from Afford Anything®.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds2.feedburner.com/budgetsaresexy",
+    "website": "https://feeds2.feedburner.com/budgetsaresexy",
+    "name": "Budgets Are Sexy",
+    "description": "Personal finance and investing articles from Budgets Are Sexy.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.financialsamurai.com/feed/",
+    "website": "https://www.financialsamurai.com/feed/",
+    "name": "Financial Samurai",
+    "description": "Personal finance and investing articles from Financial Samurai.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/Frugalwoods",
+    "website": "https://feeds.feedburner.com/Frugalwoods",
+    "name": "Frugalwoods",
+    "description": "Personal finance and investing articles from Frugalwoods.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.learntotradethemarket.com/feed",
+    "website": "https://www.learntotradethemarket.com/feed",
+    "name": "Learn To Trade The Market",
+    "description": "Personal finance and investing articles from Learn To Trade The Market.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/listen-money-matters",
+    "website": "https://feeds.megaphone.fm/listen-money-matters",
+    "name": "Listen Money Matters - Free your inner financial badass. All the stuff you should know about personal finance.",
+    "description": "Personal finance and investing articles from Listen Money Matters.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.makingsenseofcents.com/feed",
+    "website": "https://www.makingsenseofcents.com/feed",
+    "name": "Making Sense Of Cents",
+    "description": "Personal finance and investing articles from Making Sense Of Cents.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://millennialmoney.com/feed/",
+    "website": "https://millennialmoney.com/feed/",
+    "name": "Millennial Money",
+    "description": "Personal finance and investing articles from Millennial Money.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.moneycrashers.com/feed/",
+    "website": "https://www.moneycrashers.com/feed/",
+    "name": "Money Crashers",
+    "description": "Personal finance and investing articles from Money Crashers.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://rss.art19.com/money-for-the-rest-of-us",
+    "website": "https://rss.art19.com/money-for-the-rest-of-us",
+    "name": "Money For the Rest of Us",
+    "description": "Personal finance and investing articles from Money For the Rest of Us.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://moneysavingmom.com/feed/",
+    "website": "https://moneysavingmom.com/feed/",
+    "name": "Money Saving Mom®",
+    "description": "Personal finance and investing articles from Money Saving Mom®.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.moneyunder30.com/feed/",
+    "website": "https://www.moneyunder30.com/feed",
+    "name": "Money Under 30",
+    "description": "Personal finance and investing articles from Money Under 30.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/MoneyNing",
+    "website": "http://feeds.feedburner.com/MoneyNing",
+    "name": "MoneyNing",
+    "description": "Personal finance and investing articles from MoneyNing.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://mywifequitherjob.com/feed/",
+    "website": "https://mywifequitherjob.com/feed/",
+    "name": "MyWifeQuitHerJob.com",
+    "description": "Personal finance and investing articles from MyWifeQuitHerJob.com.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.feedblitz.com/kitcesnerdseyeview&x=1",
+    "website": "http://feeds.feedblitz.com/kitcesnerdseyeview&x=1",
+    "name": "Nerd's Eye View | Kitces.com",
+    "description": "Personal finance and investing articles from Nerd's Eye View.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.nerdwallet.com/blog/feed/",
+    "website": "https://www.nerdwallet.com/blog/feed/",
+    "name": "NerdWallet",
+    "description": "Personal finance and investing articles from NerdWallet.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://obliviousinvestor.com/feed/",
+    "website": "https://obliviousinvestor.com/feed/",
+    "name": "Oblivious Investor",
+    "description": "Personal finance and investing articles from Oblivious Investor.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://www.savingadvice.com/feed/",
+    "website": "https://www.savingadvice.com/feed/",
+    "name": "SavingAdvice.com News and Community",
+    "description": "Personal finance and investing articles from SavingAdvice.com News and Community.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://thecollegeinvestor.com/feed/",
+    "website": "https://thecollegeinvestor.com/feed/",
+    "name": "The College Investor",
+    "description": "Personal finance and investing articles from The College Investor.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/RM4031649020",
+    "website": "https://daveramsey.libsyn.com/rss",
+    "name": "The Ramsey Show",
+    "description": "Personal finance and investing articles from The Ramsey Show.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://wellkeptwallet.com/feed/",
+    "website": "https://wellkeptwallet.com/feed/",
+    "name": "Well Kept Wallet",
+    "description": "Personal finance and investing articles from Well Kept Wallet.",
+    "kind": "rss",
+    "keywords": [
+      "business",
+      "personal finance",
+      "investing"
+    ]
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "website": "http://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "name": "BBC Science & Environment",
+    "description": "BBC reporting on science and the environment.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "website": "http://feeds.bbci.co.uk/news/world/rss.xml",
+    "name": "BBC World News",
+    "description": "International headlines and reporting from BBC News.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html",
+    "website": "https://www.cnbc.com/id/100727362/device/rss/rss.html",
+    "name": "International: Top News And Analysis",
+    "description": "Headlines and current affairs from International: Top News And Analysis.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/ndtvnews-world-news",
+    "website": "http://feeds.feedburner.com/ndtvnews-world-news",
+    "name": "NDTV News Search Records Found 1000",
+    "description": "Headlines and current affairs from NDTV News Search Records Found 1000.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    "name": "NYT > World News",
+    "description": "Headlines and current affairs from NYT > World News.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+    "website": "https://news.google.com/rss",
+    "name": "Top stories - Google News",
+    "description": "Headlines and current affairs from Top stories.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms",
+    "website": "https://timesofindia.indiatimes.com/rssfeeds/296589292.cms",
+    "name": "World News, Today World News, Latest International News, World Breaking News, Trending News of World - Times of India",
+    "description": "Headlines and current affairs from World News, Today World News, Latest International News, World Breaking News, Trending News of World.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://www.theguardian.com/world/rss",
+    "website": "https://www.theguardian.com/world/rss",
+    "name": "World news | The Guardian",
+    "description": "Headlines and current affairs from World news.",
+    "kind": "rss",
+    "keywords": [
+      "news",
+      "world",
+      "politics"
+    ]
+  },
+  {
+    "url": "https://podcasts.files.bbci.co.uk/p002w557.rss",
+    "website": "https://podcasts.files.bbci.co.uk/p002w557.rss",
+    "name": "Discovery",
+    "description": "Science news and research coverage from Discovery.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://flowingdata.com/feed",
+    "website": "https://flowingdata.com/feed",
+    "name": "FlowingData",
+    "description": "Science news and research coverage from FlowingData.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://feeds.megaphone.fm/VMP6255701211",
+    "website": "https://www.omnycontent.com/d/playlist/aaea4e69-af51-495e-afc9-a9760146922b/2a195077-f014-41d2-8313-ab190186b4c2/277bcd5c-0a05-4c14-8ba6-ab190186b4d5/podcast.rss",
+    "name": "Gastropod",
+    "description": "Science news and research coverage from Gastropod.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://feeds.simplecast.com/kwWc0lhf",
+    "website": "https://feeds.npr.org/510308/podcast.xml",
+    "name": "Hidden Brain",
+    "description": "Science news and research coverage from Hidden Brain.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://feeds.npr.org/510307/podcast.xml",
+    "website": "https://feeds.npr.org/510307/podcast.xml",
+    "name": "Invisibilia",
+    "description": "Science news and research coverage from Invisibilia.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.sciencedaily.com/rss/all.xml",
+    "website": "https://www.sciencedaily.com/rss/all.xml",
+    "name": "Latest Science News -- ScienceDaily",
+    "description": "Science news and research coverage from Latest Science News -- ScienceDaily.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+    "name": "NYT > Science",
+    "description": "Science news and research coverage from NYT > Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.nature.com/nature.rss",
+    "website": "https://www.nature.com/nature.rss",
+    "name": "Nature",
+    "description": "Science news and research coverage from Nature.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://phys.org/rss-feed/",
+    "website": "https://phys.org/rss-feed/",
+    "name": "Phys.org - latest science and technology news stories",
+    "description": "Science news and research coverage from Phys.org.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.popsci.com/feed/",
+    "website": "https://www.popsci.com/arcio/rss/",
+    "name": "Popular Science",
+    "description": "Science news and research coverage from Popular Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/35408/destinations/88459.xml",
+    "website": "https://probablyscience.libsyn.com/rss",
+    "name": "Probably Science",
+    "description": "Science news and research coverage from Probably Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://feeds.simplecast.com/y1LF_sn2",
+    "website": "https://feeds.simplecast.com/y1LF_sn2",
+    "name": "Sawbones: A Marital Tour of Misguided Medicine",
+    "description": "Science news and research coverage from Sawbones: A Marital Tour of Misguided Medicine.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://gizmodo.com/tag/science/feed",
+    "website": "https://gizmodo.com/tag/science/rss",
+    "name": "Science",
+    "description": "Science news and research coverage from Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.wired.com/feed/category/science/latest/rss",
+    "website": "https://www.wired.com/feed/category/science/latest/rss",
+    "name": "Science Latest",
+    "description": "Science news and research coverage from Science Latest.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/88719/destinations/436327.xml",
+    "website": "https://shirtloadsofscience.libsyn.com/rss",
+    "name": "Shirtloads of Science",
+    "description": "Science news and research coverage from Shirtloads of Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
+    "website": "https://podcasts.files.bbci.co.uk/b00snr0w.rss",
+    "name": "The Infinite Monkey Cage",
+    "description": "Science news and research coverage from The Infinite Monkey Cage.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.twis.org/feed/",
+    "website": "http://www.twis.org/feed/",
+    "name": "This Week in Science – The Kickass Science Podcast",
+    "description": "Science news and research coverage from This Week in Science.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "research"
+    ]
+  },
+  {
+    "url": "https://www.nasa.gov/news-release/feed/",
+    "website": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+    "name": "NASA",
+    "description": "Space and astronomy coverage from NASA.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "space",
+      "astronomy"
+    ]
+  },
+  {
+    "url": "https://www.newscientist.com/subject/space/feed/",
+    "website": "https://www.newscientist.com/subject/space/feed/",
+    "name": "Space – latest in science and technology | New Scientist",
+    "description": "Space and astronomy coverage from Space.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "space",
+      "astronomy"
+    ]
+  },
+  {
+    "url": "https://www.theguardian.com/science/space/rss",
+    "website": "https://www.theguardian.com/science/space/rss",
+    "name": "Space | The Guardian",
+    "description": "Space and astronomy coverage from Space.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "space",
+      "astronomy"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/ConservationInternationalBlog",
+    "website": "http://feeds.feedburner.com/ConservationInternationalBlog",
+    "name": "\"Human Nature\" Blog Feed",
+    "description": "Climate and environmental coverage from \"Human Nature\" Blog Feed.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/81028/destinations/375080.xml",
+    "website": "https://bionicplanet.libsyn.com/rss",
+    "name": "Bionic Planet: Reversing Climate Change by Restoring Nature",
+    "description": "Climate and environmental coverage from Bionic Planet: Reversing Climate Change by Restoring Nature.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://theconversation.com/au/environment/articles.atom",
+    "website": "https://theconversation.com/au/environment/articles.atom",
+    "name": "Environment + Energy – The Conversation",
+    "description": "Climate and environmental coverage from Environment + Energy.",
+    "kind": "atom",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms",
+    "website": "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms",
+    "name": "Environment News, Earth News, Global Warming, Wild Life, Carbon Trading, Climate Business, Climate Change & Pollution News",
+    "description": "Climate and environmental coverage from Environment News, Earth News, Global Warming, Wild Life, Carbon Trading, Climate Business, Climate Change & Pollution News.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://www.theguardian.com/us/environment/rss",
+    "website": "https://www.theguardian.com/us/environment/rss",
+    "name": "Environment | The Guardian",
+    "description": "Climate and environmental coverage from Environment.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://www.goodgoodgood.co/articles/rss.xml",
+    "website": "https://www.goodgoodgood.co/articles/rss.xml",
+    "name": "Good Good Good",
+    "description": "Climate and environmental coverage from Good Good Good.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://feeds.npr.org/1025/rss.xml",
+    "website": "https://feeds.npr.org/1025/rss.xml",
+    "name": "NPR Topics: Environment",
+    "description": "Climate and environmental coverage from NPR Topics: Environment.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml",
+    "name": "NYT > Climate and Environment",
+    "description": "Climate and environmental coverage from NYT > Climate and Environment.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://prakati.in/feed/",
+    "website": "https://www.prakati.in/feed/",
+    "name": "Prakati India",
+    "description": "Climate and environmental coverage from Prakati India.",
+    "kind": "rss",
+    "keywords": [
+      "science",
+      "climate",
+      "environment"
+    ]
+  },
+  {
+    "url": "https://www.eurogamer.net/feed",
+    "website": "https://www.eurogamer.net/?format=rss",
+    "name": "Eurogamer.net Latest Articles Feed",
+    "description": "Video game coverage from Eurogamer.net Latest Articles Feed.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://www.gamespot.com/feeds/mashup/",
+    "website": "https://www.gamespot.com/feeds/mashup/",
+    "name": "GameSpot - All Content",
+    "description": "Video game coverage from GameSpot.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://www.ign.com/rss/articles/feed",
+    "website": "http://feeds.ign.com/ign/all",
+    "name": "IGN Articles",
+    "description": "Video game coverage from IGN Articles.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://indiegamesplus.com/feed/",
+    "website": "https://indiegamesplus.com/feed",
+    "name": "Indie Games Plus",
+    "description": "Video game coverage from Indie Games Plus.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://kotaku.com/feed",
+    "website": "https://kotaku.com/rss",
+    "name": "Kotaku",
+    "description": "Video game coverage from Kotaku.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://makeupandbeautyblog.com/feed/",
+    "website": "https://www.makeupandbeautyblog.com/feed/",
+    "name": "Makeup and Beauty Blog | Makeup Reviews, Swatches and How-To Makeup",
+    "description": "Video game coverage from Makeup and Beauty Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/psblog",
+    "website": "http://feeds.feedburner.com/psblog",
+    "name": "PlayStation.Blog",
+    "description": "Video game coverage from PlayStation.Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://www.polygon.com/feed/",
+    "website": "https://www.polygon.com/rss/index.xml",
+    "name": "Polygon.com",
+    "description": "Video game coverage from Polygon.com.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/RockPaperShotgun",
+    "website": "http://feeds.feedburner.com/RockPaperShotgun",
+    "name": "Rock, Paper, Shotgun",
+    "description": "Video game coverage from Rock, Paper, Shotgun.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://store.steampowered.com/feeds/news.xml",
+    "website": "https://store.steampowered.com/feeds/news.xml",
+    "name": "Steam RSS News Feed",
+    "description": "Video game coverage from Steam RSS News Feed.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/TheAncientGamingNoob",
+    "website": "http://feeds.feedburner.com/TheAncientGamingNoob",
+    "name": "The Ancient Gaming Noob",
+    "description": "Video game coverage from The Ancient Gaming Noob.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://www.escapistmagazine.com/feed/",
+    "website": "https://www.escapistmagazine.com/v2/feed/",
+    "name": "The Escapist",
+    "description": "Video game coverage from The Escapist.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "gaming"
+    ]
+  },
+  {
+    "url": "https://adventure.com/feed/",
+    "website": "http://adventure.com/feed/",
+    "name": "Adventure.com",
+    "description": "Travel articles from Adventure.com.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://www.atlasobscura.com/feeds/latest",
+    "website": "https://www.atlasobscura.com/feeds/latest",
+    "name": "Atlas Obscura - Latest Articles and Places",
+    "description": "Travel articles from Atlas Obscura.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://feeds2.feedburner.com/EverythingEverywhere/",
+    "website": "http://feeds2.feedburner.com/EverythingEverywhere/",
+    "name": "Everything Everywhere",
+    "description": "Travel articles from Everything Everywhere.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://www.livelifetravel.world/feed/",
+    "website": "https://www.livelifetravel.world/feed/",
+    "name": "Live Life Travel",
+    "description": "Travel articles from Live Life Travel.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/MillionMileSecrets",
+    "website": "http://feeds.feedburner.com/MillionMileSecrets",
+    "name": "Million Mile Secrets",
+    "description": "Travel articles from Million Mile Secrets.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml",
+    "name": "NYT > Travel",
+    "description": "Travel articles from NYT > Travel.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/thepointsguy",
+    "website": "http://feeds.feedburner.com/thepointsguy",
+    "name": "The Points Guy Articles",
+    "description": "Travel articles from The Points Guy Articles.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://www.nomadicmatt.com/travel-blog/feed/",
+    "website": "https://www.nomadicmatt.com/travel-blog/feed/",
+    "name": "Travel Blog -",
+    "description": "Travel articles from Travel Blog -.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://traveldudes.com/feed/",
+    "website": "https://www.traveldudes.com/feed/",
+    "name": "Travel Dudes",
+    "description": "Travel articles from Travel Dudes.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://www.theguardian.com/uk/travel/rss",
+    "website": "https://www.theguardian.com/uk/travel/rss",
+    "name": "Travel | The Guardian",
+    "description": "Travel articles from Travel.",
+    "kind": "rss",
+    "keywords": [
+      "travel"
+    ]
+  },
+  {
+    "url": "https://ayearofreadingtheworld.com/feed/",
+    "website": "https://ayearofreadingtheworld.com/feed/",
+    "name": "A year of reading the world",
+    "description": "Books and literary coverage from A year of reading the world.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://aestasbookblog.com/feed.xml",
+    "website": "https://aestasbookblog.com/feed/",
+    "name": "Aestas Book Blog",
+    "description": "Books and literary coverage from Aestas Book Blog.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://bookriot.com/feed/",
+    "website": "https://bookriot.com/feed/",
+    "name": "BOOK RIOT",
+    "description": "Books and literary coverage from BOOK RIOT.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://feeds.acast.com/public/shows/ccf7969c-5963-5145-8c40-7f2b2eed9d71",
+    "website": "https://rss.acast.com/harrypottersacredtext",
+    "name": "Harry Potter and the Sacred Text",
+    "description": "Books and literary coverage from Harry Potter and the Sacred Text.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://www.kirkusreviews.com/feeds/rss/",
+    "website": "https://www.kirkusreviews.com/feeds/rss/",
+    "name": "Kirkus Reviews",
+    "description": "Books and literary coverage from Kirkus Reviews.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://www.newinbooks.com/feed/",
+    "website": "https://www.newinbooks.com/feed/",
+    "name": "NewInBooks",
+    "description": "Books and literary coverage from NewInBooks.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://wokeread.home.blog/feed/",
+    "website": "https://wokeread.home.blog/feed/",
+    "name": "Wokeread",
+    "description": "Books and literary coverage from Wokeread.",
+    "kind": "rss",
+    "keywords": [
+      "books",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://cnz.to/feed/",
+    "website": "https://cnz.to/feed/",
+    "name": "Chocolate & Zucchini",
+    "description": "Food and cooking articles from Chocolate & Zucchini.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.davidlebovitz.com/feed/",
+    "website": "https://www.davidlebovitz.com/feed/",
+    "name": "David Lebovitz",
+    "description": "Food and cooking articles from David Lebovitz.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.dinneralovestory.com/feed/",
+    "website": "http://www.dinneralovestory.com/feed/",
+    "name": "Dinner: A Love Story",
+    "description": "Food and cooking articles from Dinner: A Love Story.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/food52-TheAandMBlog",
+    "website": "http://feeds.feedburner.com/food52-TheAandMBlog",
+    "name": "Food52",
+    "description": "Food and cooking articles from Food52.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://greenkitchenstories.com/feed/",
+    "website": "https://greenkitchenstories.com/feed/",
+    "name": "Green Kitchen Stories",
+    "description": "Food and cooking articles from Green Kitchen Stories.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.howsweeteats.com/feed/",
+    "website": "https://www.howsweeteats.com/feed/",
+    "name": "How Sweet Eats",
+    "description": "Food and cooking articles from How Sweet Eats.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.thekitchn.com/main.rss",
+    "website": "https://www.thekitchn.com/main.rss",
+    "name": "Kitchn | Inspiring cooks, nourishing homes",
+    "description": "Food and cooking articles from Kitchn.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.loveandlemons.com/feed/",
+    "website": "http://www.loveandlemons.com/feed/",
+    "name": "Love and Lemons",
+    "description": "Food and cooking articles from Love and Lemons.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.loveandoliveoil.com/feed",
+    "website": "https://www.loveandoliveoil.com/feed",
+    "name": "Love and Olive Oil",
+    "description": "Food and cooking articles from Love and Olive Oil.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/DiningandWine.xml",
+    "website": "https://rss.nytimes.com/services/xml/rss/nyt/DiningandWine.xml",
+    "name": "NYT > Food",
+    "description": "Food and cooking articles from NYT > Food.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/seriouseats/recipes",
+    "website": "http://feeds.feedburner.com/seriouseats/recipes",
+    "name": "Serious Eats: Recipes",
+    "description": "Food and cooking articles from Serious Eats: Recipes.",
+    "kind": "atom",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.shutterbean.com/feed/",
+    "website": "http://www.shutterbean.com/feed/",
+    "name": "Shutterbean",
+    "description": "Food and cooking articles from Shutterbean.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://www.sproutedkitchen.com/home?format=rss",
+    "website": "https://www.sproutedkitchen.com/home?format=rss",
+    "name": "Sprouted Kitchen",
+    "description": "Food and cooking articles from Sprouted Kitchen.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/smittenkitchen",
+    "website": "http://feeds.feedburner.com/smittenkitchen",
+    "name": "smitten kitchen",
+    "description": "Food and cooking articles from smitten kitchen.",
+    "kind": "rss",
+    "keywords": [
+      "food",
+      "cooking"
+    ]
+  },
+  {
+    "url": "https://iso.500px.com/feed/",
+    "website": "https://iso.500px.com/feed/",
+    "name": "500px",
+    "description": "Photography articles from 500px.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/DigitalPhotographySchool",
+    "website": "https://feeds.feedburner.com/DigitalPhotographySchool",
+    "name": "Digital Photography School",
+    "description": "Photography articles from Digital Photography School.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://www.lightstalking.com/feed/",
+    "website": "https://www.lightstalking.com/feed/",
+    "name": "Light Stalking",
+    "description": "Photography articles from Light Stalking.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/OneBigPhoto",
+    "website": "http://feeds.feedburner.com/OneBigPhoto",
+    "name": "One Big Photo",
+    "description": "Photography articles from One Big Photo.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://petapixel.com/feed/",
+    "website": "https://petapixel.com/feed/",
+    "name": "PetaPixel",
+    "description": "Photography articles from PetaPixel.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/blogspot/WOBq",
+    "website": "http://feeds.feedburner.com/blogspot/WOBq",
+    "name": "Strobist",
+    "description": "Photography articles from Strobist.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://www.bostonglobe.com/arc/outboundfeeds/rss/section/photo/bigpicture/",
+    "website": "https://www.bostonglobe.com/rss/bigpicture",
+    "name": "The Boston Globe",
+    "description": "Photography articles from The Boston Globe.",
+    "kind": "rss",
+    "keywords": [
+      "photography",
+      "culture"
+    ]
+  },
+  {
+    "url": "https://alistapart.com/main/feed/",
+    "website": "https://alistapart.com/main/feed/",
+    "name": "A List Apart: The Full Feed",
+    "description": "Web development articles from A List Apart: The Full Feed.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "web",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://css-tricks.com/feed/",
+    "website": "https://css-tricks.com/feed/",
+    "name": "CSS-Tricks",
+    "description": "Web development articles from CSS-Tricks.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "web",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://davidwalsh.name/feed",
+    "website": "https://davidwalsh.name/feed",
+    "name": "David Walsh Blog",
+    "description": "Web development articles from David Walsh Blog.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "web",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://gosink.in/rss/",
+    "website": "https://gosink.in/rss/",
+    "name": "Sink In - Tech Learnings",
+    "description": "Web development articles from Sink In.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "web",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://feeds.twit.tv/aaa.xml",
+    "website": "https://feeds.twit.tv/aaa.xml",
+    "name": "All About Android (Audio)",
+    "description": "Android and mobile coverage from All About Android (Audio).",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://blog.google/products-and-platforms/platforms/android/rss/",
+    "website": "https://blog.google/products/android/rss",
+    "name": "Android",
+    "description": "Android and mobile coverage from Android.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://www.androidauthority.com/feed/",
+    "website": "https://www.androidauthority.com/feed",
+    "name": "Android Authority",
+    "description": "Android and mobile coverage from Android Authority.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://rss.libsyn.com/shows/62117/destinations/242501.xml",
+    "website": "https://androidauthority.libsyn.com/rss",
+    "name": "Android Authority Podcast",
+    "description": "Android and mobile coverage from Android Authority Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/AndroidCentralPodcast",
+    "website": "http://feeds.feedburner.com/AndroidCentralPodcast",
+    "name": "Android Central Podcast",
+    "description": "Android and mobile coverage from Android Central Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://feeds.acast.com/public/shows/63e9d2d002ceee00117badba",
+    "website": "https://anchor.fm/s/4495abac/podcast/rss",
+    "name": "Blind Android Users Podcast",
+    "description": "Android and mobile coverage from Blind Android Users Podcast.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://www.cultofandroid.com/feed/",
+    "website": "https://www.cultofandroid.com/feed",
+    "name": "Cult of Android",
+    "description": "Android and mobile coverage from Cult of Android.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://www.gsmarena.com/rss-news-reviews.php3",
+    "website": "https://www.gsmarena.com/rss-news-reviews.php3",
+    "name": "GSMArena.com - Latest articles",
+    "description": "Android and mobile coverage from GSMArena.com.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://feeds2.feedburner.com/AndroidPhoneFans",
+    "website": "http://feeds2.feedburner.com/AndroidPhoneFans",
+    "name": "Phandroid",
+    "description": "Android and mobile coverage from Phandroid.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/AndroidNewsGoogleAndroidForums",
+    "website": "http://feeds.feedburner.com/AndroidNewsGoogleAndroidForums",
+    "name": "TalkAndroid",
+    "description": "Android and mobile coverage from TalkAndroid.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://albertodebortoli.com/rss/",
+    "website": "https://albertodebortoli.com/rss/",
+    "name": "Alberto De Bortoli",
+    "description": "Articles on iOS development from Alberto De Bortoli.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://augmentedcode.io/feed/",
+    "website": "https://augmentedcode.io/feed/",
+    "name": "Augmented Code",
+    "description": "Articles on iOS development from Augmented Code.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://benoitpasquier.com/index.xml",
+    "website": "https://benoitpasquier.com/index.xml",
+    "name": "Benoit Pasquier",
+    "description": "Articles on iOS development from Benoit Pasquier.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://swiftrocks.com/rss.xml",
+    "website": "https://swiftrocks.com/rss.xml",
+    "name": "Bruno Rocha",
+    "description": "Articles on iOS development from Bruno Rocha.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://developer.apple.com/news/rss/",
+    "website": "https://developer.apple.com/news/rss/news.rss",
+    "name": "Latest News - Apple Developer",
+    "description": "Articles on iOS development from Latest News.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://mobilea11y.com/index.xml",
+    "website": "https://mobilea11y.com/index.xml",
+    "name": "Mobile A11y",
+    "description": "Articles on iOS development from Mobile A11y.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://oleb.net/blog/atom.xml",
+    "website": "https://oleb.net/blog/atom.xml",
+    "name": "Ole Begemann",
+    "description": "Articles on iOS development from Ole Begemann.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://swiftbysundell.com/feed.rss",
+    "website": "https://swiftbysundell.com/feed.rss",
+    "name": "Swift by Sundell",
+    "description": "Articles on iOS development from Swift by Sundell.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://atomicbird.com/index.xml",
+    "website": "https://atomicbird.com/index.xml",
+    "name": "The Atomic Birdhouse",
+    "description": "Articles on iOS development from The Atomic Birdhouse.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://fabisevi.ch/feed.xml",
+    "website": "https://www.fabisevi.ch/feed.xml",
+    "name": "The One And Only Blog Of Joe Fabisevich",
+    "description": "Articles on iOS development from The One And Only Blog Of Joe Fabisevich.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://relay.fm/radar/feed",
+    "website": "https://www.relay.fm/radar/feed",
+    "name": "Under the Radar",
+    "description": "Articles on iOS development from Under the Radar.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://useyourloaf.com/blog/rss.xml",
+    "website": "https://useyourloaf.com/blog/rss.xml",
+    "name": "Use Your Loaf - iOS Development News & Tips",
+    "description": "Articles on iOS development from Use Your Loaf.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://inessential.com/xml/rss.xml",
+    "website": "https://inessential.com/xml/rss.xml",
+    "name": "inessential.com",
+    "description": "Articles on iOS development from inessential.com.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "apple",
+      "ios",
+      "programming"
+    ]
+  },
+  {
+    "url": "https://www.smashingmagazine.com/feed",
+    "website": "https://www.smashingmagazine.com/feed",
+    "name": "Articles on Smashing Magazine — For Web Designers And Developers",
+    "description": "Design and user experience articles from Articles on Smashing Magazine — For Web Designers And Developers.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://feeds.feedburner.com/JustCreativeDesignBlog",
+    "website": "https://feeds.feedburner.com/JustCreativeDesignBlog",
+    "name": "JUST™ Creative",
+    "description": "Design and user experience articles from JUST™ Creative.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://www.nngroup.com/feed/rss/",
+    "website": "https://www.nngroup.com/feed/rss/",
+    "name": "NN/g latest articles and announcements",
+    "description": "Design and user experience articles from NN/g latest articles and announcements.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://uxdesign.cc/feed",
+    "website": "https://uxdesign.cc/feed",
+    "name": "UX Collective - Medium",
+    "description": "Design and user experience articles from UX Collective.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://uxmovement.com/feed/",
+    "website": "https://uxmovement.com/feed/",
+    "name": "UX Movement",
+    "description": "Design and user experience articles from UX Movement.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://usabilitygeek.com/feed/",
+    "website": "https://usabilitygeek.com/feed/",
+    "name": "Usability Geek",
+    "description": "Design and user experience articles from Usability Geek.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "design",
+      "ux"
+    ]
+  },
+  {
+    "url": "https://www.droid-life.com/feed/",
+    "website": "https://www.droid-life.com/feed",
+    "name": "Droid Life",
+    "description": "Android and mobile coverage from Droid Life.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://cyanogenmods.org/feed/",
+    "website": "https://www.cyanogenmods.org/feed",
+    "name": "Cyanogen Mods",
+    "description": "Android and mobile coverage from Cyanogen Mods.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "android",
+      "mobile"
+    ]
+  },
+  {
+    "url": "https://www.zdnet.com/rss/news/",
+    "website": "https://www.zdnet.com/topic/security/rss.xml",
+    "name": "news – ZDNET",
+    "description": "Security news and analysis from news.",
+    "kind": "atom",
+    "keywords": [
+      "technology",
+      "security",
+      "cybersecurity",
+      "privacy"
+    ]
+  },
+  {
+    "url": "https://softwareengineeringdaily.com/feed/podcast/",
+    "website": "https://softwareengineeringdaily.com/category/podcast/feed",
+    "name": "Software Engineering Daily",
+    "description": "Software development articles from Software Engineering Daily.",
+    "kind": "rss",
+    "keywords": [
+      "technology",
+      "software",
+      "programming"
+    ]
+  }
+]

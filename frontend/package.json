@@ -1,0 +1,43 @@
+{
+  "name": "reader-station-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "api:generate": "openapi-typescript openapi.json -o src/api-schema.d.ts",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@zip.js/zip.js": "^2.25.1",
+    "epubjs": "^0.3.93",
+    "katex": "0.19.1",
+    "lucide-react": "^0.577.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-table": "^2.0.0",
+    "mdast-util-math": "3.0.0",
+    "micromark-extension-gfm-table": "^2.1.1",
+    "micromark-extension-math": "3.1.0",
+    "openapi-fetch": "^0.15.0",
+    "parse5": "^8.1.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router": "^7.13.0"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.8",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "openapi-typescript": "^7.13.0",
+    "postcss": "^8.5.34",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "^0.9.10"
+  }
+}

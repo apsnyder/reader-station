@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Reader Station</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.4 system-ui; }
+  body { width: 255px; margin: 14px; }
+  button { font: inherit; padding: 6px 10px; }
+  .capture-actions { display: grid; gap: 6px; margin-block: 10px; }
+  .capture-actions a {
+    display: block; padding: 6px 10px; border: 1px solid GrayText; border-radius: 6px;
+    color: ButtonText; background: ButtonFace; text-decoration: none;
+  }
+  .capture-actions a[href]:hover { text-decoration: underline; }
+  .capture-actions a:not([href]) { opacity: .55; }
+</style>
+<strong>Reader Station</strong>
+<p id="site">Open a webpage to use Reader Station.</p>
+<div class="capture-actions">
+  <a id="add-feed" target="_blank" rel="noopener noreferrer" aria-disabled="true">Add RSS feeds</a>
+  <a id="add-bookmark" target="_blank" rel="noopener noreferrer" aria-disabled="true">Add bookmark</a>
+</div>
+<button id="grant" type="button" disabled>Allow this publisher</button>
+<p id="result" role="status"></p>
+<script src="origin.js"></script>
+<script src="permission.js"></script>
+</html>

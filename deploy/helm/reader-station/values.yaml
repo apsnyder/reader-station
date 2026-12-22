@@ -1,0 +1,54 @@
+image: ""
+imagePullSecrets: []
+# Optional existing service account for workload identity.
+serviceAccountName: ""
+publicUrl: http://127.0.0.1:8080
+
+database:
+  existingSecret: ""
+  uriKey: uri
+
+auth:
+  mode: single-user
+  issuer: ""
+  clientId: ""
+  adminSubjects: ""
+  existingSecret: ""
+
+mcp:
+  existingSecret: ""
+  accountSubject: ""
+
+feedCatalog:
+  existingSecret: ""
+
+# Choose one shared storage backend for both deployments.
+documents:
+  # Existing ReadWriteMany PVC writable by UID/GID 10001.
+  existingClaim: ""
+  # Alternatively, use a private S3-compatible bucket.
+  s3Bucket: ""
+  s3Endpoint: ""
+  s3Region: ""
+  existingSecret: ""
+  accessKeyIdKey: access-key-id
+  secretAccessKeyKey: secret-access-key
+
+web:
+  resources: {}
+worker:
+  feedPollMinutes: 10
+  resources: {}
+
+# Config shared by the web service and worker. Tune from measured usage.
+guardrails:
+  feedSubscriptionLimit: 100
+  libraryItemsLimit: 1000
+  privateFeedEntriesLimit: 2500
+  accountStorageMiB: 1024
+  maxUploadMiB: 64
+  maxRestoreMiB: 256
+  uploadTimeoutSeconds: 120
+  manualRefreshSourcesPer15Minutes: 30
+  workerConcurrency: 2
+  blockedFetchDomains: ""

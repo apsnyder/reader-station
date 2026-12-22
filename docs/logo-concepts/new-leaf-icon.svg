@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Reader Station — New Leaf">
+<defs><linearGradient id="cover" x1="0" y1="0" x2="0.38" y2="1"><stop stop-color="#33865e"/><stop offset="1" stop-color="#0d5239"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="0.22" y2="1"><stop stop-color="#ed2c60"/><stop offset="1" stop-color="#bd1345"/></linearGradient><linearGradient id="leaf" x1="0" y1="0" x2="0.48" y2="1"><stop stop-color="#9ed96d"/><stop offset="1" stop-color="#2b9564"/></linearGradient><linearGradient id="fold" x1="0" y1="0" x2="0.73" y2="1"><stop stop-color="#66b566"/><stop offset="1" stop-color="#186343"/></linearGradient></defs>
+  <path fill="url(#leaf)" d="M60 46C41 39 36 24 36 13Q64 19 60 46Z"/>
+  <path fill="url(#leaf)" d="M67 48Q67 9 104 6Q97 43 67 48Z"/>
+  <path fill="url(#fold)" d="M67 48Q78 26 104 6Q97 43 67 48Z"/>
+  <path fill="url(#cover)" d="M60 101C48 90 35 84 16 82Q13 82 13 78V41Q13 37 17 38Q39 41 60 61ZM68 101C80 90 93 84 112 82Q115 82 115 78V41Q115 37 111 38Q89 41 68 61Z"/>
+  <path d="M8 93Q40 94 64 114Q88 94 120 93" stroke="url(#red)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

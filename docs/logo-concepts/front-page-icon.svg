@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Reader Station — Front Page">
+<defs><linearGradient id="cover" x1="0" y1="0" x2="0.38" y2="1"><stop stop-color="#33865e"/><stop offset="1" stop-color="#0d5239"/></linearGradient><linearGradient id="mint" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#efffe8"/><stop offset="1" stop-color="#a1e5bd"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="0.22" y2="1"><stop stop-color="#ed2c60"/><stop offset="1" stop-color="#bd1345"/></linearGradient></defs>
+  <path fill="url(#cover)" d="M6 27Q6 16 17 16H94Q105 16 105 27V38H117Q123 38 123 44V97Q123 113 107 113H23Q6 113 6 96Z"/>
+  <path fill="url(#mint)" d="M14 36H97V96Q97 101 99 105H24Q14 105 14 95Z"/>
+  <path fill="#96d9b5" d="M105 46H115V98Q115 105 110 105Q105 105 105 98Z"/>
+  <path fill="url(#red)" d="M6 37V26Q6 15 17 15H94Q105 15 105 26V37Z"/>
+  <rect x="22" y="46" width="40" height="40" rx="5" fill="url(#cover)"/>
+  <circle cx="32" cy="76" r="3.6" fill="#ecffe8"/>
+  <path d="M30 55A23 23 0 0 1 53 78M30 65A13 13 0 0 1 43 78" fill="none" stroke="#ecffe8" stroke-width="5.2"/>
+  <path d="M72 50H86M72 66H86M72 82H86M26 96H86" stroke="#257450" stroke-width="7" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,185 @@
+{{- $image := required "image must identify a Reader Station release" .Values.image -}}
+{{- $databaseSecret := required "database.existingSecret is required" .Values.database.existingSecret -}}
+{{- $auth := .Values.auth -}}
+{{- if not (has $auth.mode (list "single-user" "oidc")) -}}
+{{- fail "auth.mode must be single-user or oidc" -}}
+{{- end -}}
+{{- $docs := .Values.documents -}}
+{{- if eq (empty $docs.s3Bucket) (empty $docs.existingClaim) -}}
+{{- fail "Set exactly one of documents.s3Bucket or documents.existingClaim for shared private storage" -}}
+{{- end -}}
+{{- if and $docs.existingClaim (or $docs.existingSecret $docs.s3Endpoint $docs.s3Region) -}}
+{{- fail "S3 settings require documents.s3Bucket" -}}
+{{- end -}}
+{{- if and (eq $auth.mode "oidc") (not (hasPrefix "https://" .Values.publicUrl)) -}}
+{{- fail "publicUrl must use HTTPS in OIDC mode" -}}
+{{- end -}}
+{{- range $process := list "web" "worker" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $process }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+      app.kubernetes.io/component: {{ $process }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: reader-station
+        app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+        app.kubernetes.io/component: {{ $process }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with $.Values.serviceAccountName }}
+      serviceAccountName: {{ . | quote }}
+      {{- end }}
+      {{- with $docs.existingClaim }}
+      securityContext:
+        fsGroup: 10001
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: {{ . | quote }}
+      {{- end }}
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ $process }}
+          image: {{ $image | quote }}
+          args: [{{ $process | quote }}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          {{- if $docs.existingClaim }}
+          volumeMounts:
+            - name: documents
+              mountPath: /var/lib/reader-station/documents
+          {{- end }}
+          resources:
+            {{- toYaml (index $.Values $process).resources | nindent 12 }}
+          env:
+            - name: FEED_SUBSCRIPTION_LIMIT
+              value: {{ $.Values.guardrails.feedSubscriptionLimit | quote }}
+            - name: LIBRARY_ITEMS_LIMIT
+              value: {{ $.Values.guardrails.libraryItemsLimit | quote }}
+            - name: PRIVATE_FEED_ENTRIES_LIMIT
+              value: {{ $.Values.guardrails.privateFeedEntriesLimit | quote }}
+            - name: ACCOUNT_STORAGE_MIB
+              value: {{ $.Values.guardrails.accountStorageMiB | quote }}
+            - name: MAX_UPLOAD_MIB
+              value: {{ $.Values.guardrails.maxUploadMiB | quote }}
+            - name: MAX_RESTORE_MIB
+              value: {{ $.Values.guardrails.maxRestoreMiB | quote }}
+            - name: UPLOAD_TIMEOUT_SECONDS
+              value: {{ $.Values.guardrails.uploadTimeoutSeconds | quote }}
+            - name: MANUAL_REFRESH_SOURCES_PER_15_MINUTES
+              value: {{ $.Values.guardrails.manualRefreshSourcesPer15Minutes | quote }}
+            - name: WORKER_CONCURRENCY
+              value: {{ $.Values.guardrails.workerConcurrency | quote }}
+            - name: FEED_FETCH_BLOCKED_DOMAINS
+              value: {{ $.Values.guardrails.blockedFetchDomains | quote }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $databaseSecret | quote }}
+                  key: {{ $.Values.database.uriKey | quote }}
+            {{- with $docs.s3Bucket }}
+            - name: DOCUMENT_DIRECTORY
+              value: ""
+            - name: DOCUMENT_S3_BUCKET
+              value: {{ . | quote }}
+            - name: DOCUMENT_S3_ENDPOINT
+              value: {{ $.Values.documents.s3Endpoint | quote }}
+            - name: DOCUMENT_S3_REGION
+              value: {{ $.Values.documents.s3Region | quote }}
+            {{- end }}
+            {{- with $.Values.documents.existingSecret }}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.documents.accessKeyIdKey | quote }}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.documents.secretAccessKeyKey | quote }}
+            {{- end }}
+            {{- if eq $process "worker" }}
+            - name: FEED_POLL_MINUTES
+              value: {{ $.Values.worker.feedPollMinutes | quote }}
+            {{- end }}
+            {{- if eq $process "web" }}
+            - name: PORT
+              value: "8080"
+            - name: PUBLIC_URL
+              value: {{ required "publicUrl is required" $.Values.publicUrl | quote }}
+            - name: AUTH_MODE
+              value: {{ $auth.mode | quote }}
+            {{- if eq $auth.mode "oidc" }}
+            {{- $authSecret := required "auth.existingSecret is required in OIDC mode" $auth.existingSecret }}
+            - name: OIDC_ISSUER
+              value: {{ required "auth.issuer is required in OIDC mode" $auth.issuer | quote }}
+            - name: READER_ADMIN_SUBJECTS
+              value: {{ $auth.adminSubjects | quote }}
+            - name: OIDC_CLIENT_ID
+              value: {{ required "auth.clientId is required in OIDC mode" $auth.clientId | quote }}
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $authSecret | quote }}
+                  key: client-secret
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $authSecret | quote }}
+                  key: session-secret
+            {{- end }}
+            {{- with $.Values.mcp.existingSecret }}
+            {{- if eq $auth.mode "oidc" }}
+            - name: MCP_ACCOUNT_SUBJECT
+              value: {{ required "mcp.accountSubject is required for MCP in OIDC mode" $.Values.mcp.accountSubject | quote }}
+            {{- end }}
+            - name: MCP_BOOTSTRAP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: token
+            {{- end }}
+            {{- with $.Values.feedCatalog.existingSecret }}
+            - name: FEED_CATALOG_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: token
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            {{- end }}
+{{- end }}

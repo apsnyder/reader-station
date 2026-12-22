@@ -1,0 +1,63 @@
+services:
+  reader:
+    image: ${READER_IMAGE:?Set READER_IMAGE to a local tag or registry image}
+    command: [standalone]
+    init: true
+    stop_grace_period: 12s
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/readyz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      FEED_POLL_MINUTES: ${READER_FEED_POLL_MINUTES:-10}
+      WORKER_CONCURRENCY: ${READER_WORKER_CONCURRENCY:-2}
+      FEED_SUBSCRIPTION_LIMIT: ${READER_FEED_SUBSCRIPTION_LIMIT:-100}
+      LIBRARY_ITEMS_LIMIT: ${READER_LIBRARY_ITEMS_LIMIT:-1000}
+      PRIVATE_FEED_ENTRIES_LIMIT: ${READER_PRIVATE_FEED_ENTRIES_LIMIT:-2500}
+      ACCOUNT_STORAGE_MIB: ${READER_ACCOUNT_STORAGE_MIB:-1024}
+      MAX_UPLOAD_MIB: ${READER_MAX_UPLOAD_MIB:-64}
+      MAX_RESTORE_MIB: ${READER_MAX_RESTORE_MIB:-256}
+      UPLOAD_TIMEOUT_SECONDS: ${READER_UPLOAD_TIMEOUT_SECONDS:-120}
+      MANUAL_REFRESH_SOURCES_PER_15_MINUTES: ${READER_MANUAL_REFRESH_SOURCES_PER_15_MINUTES:-30}
+      FEED_FETCH_BLOCKED_DOMAINS: ${READER_FEED_FETCH_BLOCKED_DOMAINS:-}
+      READER_ADMIN_SUBJECTS: ${READER_ADMIN_SUBJECTS:-}
+      PUBLIC_URL: ${READER_PUBLIC_URL:-http://127.0.0.1:8080}
+      AUTH_MODE: ${READER_AUTH_MODE:-single-user}
+      DATABASE_URL: postgresql://reader@postgres:5432/reader
+      PGPASSWORD: ${READER_POSTGRES_PASSWORD:?Set READER_POSTGRES_PASSWORD}
+      OIDC_ISSUER: ${READER_OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${READER_OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${READER_OIDC_CLIENT_SECRET:-}
+      SESSION_SECRET: ${READER_SESSION_SECRET:-}
+      MCP_ACCOUNT_SUBJECT: ${READER_MCP_ACCOUNT_SUBJECT:-}
+      FEED_CATALOG_TOKEN: ${READER_FEED_CATALOG_TOKEN:-}
+      MCP_BOOTSTRAP_TOKEN: ${READER_MCP_BOOTSTRAP_TOKEN:-}
+    volumes:
+      - reader-documents:/var/lib/reader-station/documents
+    ports:
+      - "${READER_BIND_ADDRESS:-127.0.0.1}:${READER_HOST_PORT:-8080}:8080"
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reader
+      POSTGRES_USER: reader
+      POSTGRES_PASSWORD: ${READER_POSTGRES_PASSWORD:?Set READER_POSTGRES_PASSWORD}
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, reader, -d, reader]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:
+  reader-documents:

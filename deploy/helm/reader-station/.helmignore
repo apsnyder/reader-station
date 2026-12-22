@@ -1,0 +1,8 @@
+.env*
+*.env
+*.local.yaml
+*.local.yml
+*.pem
+*.key
+*.tgz
+.DS_Store

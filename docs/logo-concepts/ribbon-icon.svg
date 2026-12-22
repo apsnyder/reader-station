@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Reader Station — Ribbon">
+<defs><linearGradient id="cover" x1="0" y1="0" x2="0.38" y2="1"><stop stop-color="#33865e"/><stop offset="1" stop-color="#0d5239"/></linearGradient><linearGradient id="mint" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#efffe8"/><stop offset="1" stop-color="#a1e5bd"/></linearGradient><linearGradient id="red" x1="0" y1="0" x2="0.22" y2="1"><stop stop-color="#ed2c60"/><stop offset="1" stop-color="#bd1345"/></linearGradient></defs>
+  <path fill="url(#cover)" d="M17 26Q17 9 34 9H105Q111 9 111 15V87H34Q25 87 25 96Q25 105 34 105H107Q111 105 111 109Q111 113 107 113H34Q17 113 17 96Z"/>
+  <path d="M34 9V87Q25 87 17 96V26Q17 9 34 9Z" fill="#0a4c36" opacity=".54"/>
+  <path fill="url(#mint)" d="M34 87H107Q103 96 107 105H34Q25 105 25 96Q25 87 34 87Z"/>
+  <path d="M71 93H93V123L82 115L71 123Z" fill="url(#red)"/>
+  <path fill="#ecffe9" fill-rule="evenodd" transform="translate(47 24) scale(.47)" d="M0 100V0H65Q101 0 101 34Q101 58 79 65L106 100H74L49 68H25V100ZM25 22V47H63Q76 47 76 34Q76 22 63 22Z"/>
+</svg>

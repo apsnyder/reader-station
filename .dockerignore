@@ -1,0 +1,25 @@
+# Send only build inputs to the builder.
+**
+!pyproject.toml
+!LICENSE
+!uv.lock
+!alembic.ini
+!reader_station/**/*.py
+!migrations/**/*.py
+!migrations/script.py.mako
+!migrations/versions/0013_feed_catalog_seed.json
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.ts
+!frontend/tsconfig.json
+!frontend/offline-worker.js
+!frontend/src/**
+!safari-extension/*.js
+!safari-extension/*.html
+!safari-extension/package*.json
+!safari-extension/manifest.json
+**/.env*
+**/*.pem
+**/*.key
+**/.DS_Store
+frontend/src/api-schema.d.ts
