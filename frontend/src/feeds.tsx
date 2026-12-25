@@ -1,13 +1,19 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
-import { ArrowDown, ArrowUp, ArrowUpRight, CalendarDays, Check, Ellipsis, Info, Pencil, RefreshCw, Rss } from 'lucide-react'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { ArrowUp, ArrowUpRight, CalendarDays, Check, CheckCheck, Circle, Ellipsis, Info, ListTree, Newspaper, Rss } from 'lucide-react'
 import { api, requestError } from './client'
+import { useListDates } from './list-dates'
+import { ColumnDivider } from './column-divider'
+import { observeControls } from './toolbar'
+import { ToolbarSearch } from './toolbar-search'
+import { WorkspaceMenuButton } from './sidebar'
 import { Reader } from './reader'
+import { SubscriptionLink, subscriptionPath } from './subscription-link'
 import { FilterMenu } from './filter-menu'
-import { useFeedReadStatus, useRecordFeedView } from './feed-read-status'
-import { ArticleSaveActions } from './save-actions'
+import { useFeedReadStatus, useMarkAllRead, useRecordFeedView, type MarkAllQuery } from './feed-read-status'
+import { ArticleReadLater, ArticleSaveActions } from './save-actions'
 import type { components } from './api-schema'
 import { ListImage, SiteIcon } from './list-image'
 import { FolderTree } from './folder-tree'
@@ -119,68 +125,23 @@ export function AddFeed({ close, select, removed, initialUrl = '' }: {
   </FeedDialog>
 }
 
-function FeedInfo({ feed, edit, formatDate }: { feed: Feed, edit: () => void, formatDate: FeedDisplay['formatDate'] }) {
-  const client = useQueryClient()
-  const [notice, setNotice] = useState('')
-  const refresh = useMutation({
-    mutationFn: async () => {
-      const result = await api.POST('/api/subscriptions/{subscription_id}/refresh', {
-        params: { path: { subscription_id: feed.id } },
-      })
-      if (!result.response.ok) throw requestError(result.error, 'Could not request a feed refresh.')
-    },
-    onSuccess: () => {
-      setNotice('Refresh queued.')
-      void client.invalidateQueries({ queryKey: subscriptionsKey })
-    },
-  })
-  return <section className="feed-source-status" aria-label="Subscription status">
-    <div>
-      <strong>{feed.title}</strong>
-      {feed.kind === 'virtual' ? <p>Agent-published feed</p> : <p>{feed.error ? (feed.last_success_at ? 'Last check failed. Reader Station will retry.' : 'Waiting to retry the first check.')
-        : feed.last_success_at ? `${feed.kind === 'atom' ? 'Atom' : 'RSS'} · Checked ${formatDate(feed.last_success_at)}`
-          : 'Waiting for the first check…'}</p>}
-      {feed.error && <p className="error">{feed.error}</p>}
-      <OrganizationLabels kind="feeds" item={feed} />
-    </div>
-    <div className="feed-actions">
-      <button className="secondary" type="button" onClick={event => {
-        const menu = event.currentTarget.closest('details')
-        if (menu) menu.open = false
-        edit()
-      }}><Pencil size={16} aria-hidden="true" />Edit Feed</button>
-      {feed.kind !== 'virtual' && <button className="secondary" type="button" disabled={refresh.isPending} onClick={() => refresh.mutate()}>
-        <RefreshCw size={16} />Refresh
-      </button>}
-    </div>
-    {notice && <p role="status">{notice}</p>}
-    {refresh.error && <p className="error" role="alert">{refresh.error.message}</p>}
-  </section>
-}
-
-function FeedEntry({ item, site, open, display, selected, openedOriginal }: {
-  item: FeedItem, site?: string | null, open: (id: string, view: ArticleView, placement: string) => void,
+function FeedEntry({ item, site, open, display, selected, openedOriginal, libraryId, renderDate }: {
+  item: FeedItem, site?: Feed, open: (id: string, view: ArticleView, placement: string) => void,
   display: FeedDisplay, selected: boolean, openedOriginal: (item: FeedItem) => void,
+  libraryId?: string, renderDate: (timestamp: string) => ReactNode,
 }) {
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const mark = useFeedReadStatus()
+  const readLabel = item.read ? 'Mark as unread' : 'Mark as read'
   const timestamp = item.published_at ?? item.received_at
-  const preview = <>
-    {display.showImages && <ListImage thumbnail={item.thumbnail_url} site={site}><Rss size={29} /></ListImage>}
-    <span className="feed-item-text">
-      <span className="feed-item-meta">
-        {!item.read && <span className="unread-dot" aria-label="Unread" role="img" />}
-        {item.ai_generated && <span className="ai-attribution">AI generated · </span>}
-        {item.source_title} · <time dateTime={timestamp}>{display.formatDate(timestamp)}</time>
-      </span>
-      <strong>{item.title}</strong>
-      {display.previewLines > 0 && item.summary && <span className="feed-excerpt"
-        style={{ WebkitLineClamp: display.previewLines }}>{item.summary}</span>}
-    </span>
-  </>
-
-  const rowClass = display.showImages ? 'article-open has-image' : 'article-open'
   const original = item.original_url
   const alternatives = !!original && !item.ai_generated
+  const preview = <>
+    <strong>{item.title}{item.opens_original && original &&
+      <ArrowUpRight className="feed-external-icon" aria-label="Opens in a new tab" size={17} />}</strong>
+    {display.previewLines > 0 && item.summary && <span className="feed-excerpt"
+      style={{ WebkitLineClamp: display.previewLines }}>{item.summary}</span>}
+  </>
   const originalLink = {
     href: original ?? undefined,
     target: '_blank',
@@ -188,89 +149,75 @@ function FeedEntry({ item, site, open, display, selected, openedOriginal }: {
     onClick: () => openedOriginal(item),
     onAuxClick: (event: React.MouseEvent) => { if (event.button === 1) openedOriginal(item) },
   }
-  return <li className="feed-row has-opening-options">
-    {item.opens_original && original
-      ? <a className={`${rowClass} article-original`} {...originalLink}>
-        {preview}<ArrowUpRight className="feed-external-icon" aria-label="Opens in a new tab" size={17} />
-      </a>
-      : <button type="button" className={rowClass} aria-current={selected || undefined}
-        onClick={() => open(item.id, alternatives && item.opening_mode !== 'original' ? item.opening_mode : 'rss', item.subscription_id)}>{preview}</button>}
-    <details className="article-opening-options" name="article-opening" onToggle={event => setOptionsOpen(event.currentTarget.open)} onKeyDown={event => {
-      if (event.key === 'Escape' && event.currentTarget.open) {
-        event.currentTarget.open = false
-        event.currentTarget.querySelector('summary')?.focus()
-      }
-    }}>
-      <summary className="nav-icon-button" title="Article options" aria-label={`Opening options for ${item.title}`}>
-        <Ellipsis size={18} aria-hidden="true" />
-      </summary>
-      <div className="article-opening-menu">
-        {optionsOpen && <ArticleSaveActions item={item} />}
-        {alternatives && openingOptions.map(({mode, label}) => mode === 'original'
-          ? <a key={mode} {...originalLink}>{label}<ArrowUpRight size={14} /></a>
-          : <button key={mode} type="button" onClick={event => {
-            event.currentTarget.closest('details')!.open = false
-            open(item.id, mode, item.subscription_id)
-          }}>{label}</button>)}
+  return <li className="feed-row" data-article-id={item.id} data-read={item.read}>
+    {display.showImages && <ListImage thumbnail={item.thumbnail_url} />}
+    <div className="feed-item-text">
+      <div className="feed-item-meta">
+        {!item.read && <span className="unread-dot" aria-label="Unread" role="img" />}
+        <SubscriptionLink item={item} site={site} />
+        {item.ai_generated && <span className="ai-attribution"> · AI generated</span>}
       </div>
-    </details>
+      {item.opens_original && original
+        ? <a className="article-open" {...originalLink}>{preview}</a>
+        : <button type="button" className="article-open" aria-current={selected || undefined}
+          onClick={() => open(item.id, alternatives && item.opening_mode !== 'original' ? item.opening_mode : 'rss', item.subscription_id)}>{preview}</button>}
+      <div className="feed-item-footer">
+        {renderDate(timestamp)}
+        <div className="feed-row-actions" role="group" aria-label={`Actions for ${item.title}`}>
+          <button className="icon-button" type="button" title={readLabel} aria-label={readLabel}
+            disabled={mark.isPending} onClick={() => mark.mutate({ id: item.id, read: !item.read, manual: true })}>
+            {item.read ? <Check size={18} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
+          </button>
+          <ArticleReadLater item={item} libraryId={libraryId} />
+          <details className="article-opening-options" name="article-opening" onToggle={event => {
+            const menu = event.currentTarget
+            setOptionsOpen(menu.open)
+            if (menu.open) menu.classList.toggle('open-above', menu.getBoundingClientRect().bottom + 215 > window.innerHeight)
+          }} onKeyDown={event => {
+            if (event.key === 'Escape' && event.currentTarget.open) {
+              event.currentTarget.open = false
+              event.currentTarget.querySelector('summary')?.focus()
+            }
+          }}>
+            <summary className="nav-icon-button" title="Article options" aria-label={`Opening options for ${item.title}`}>
+              <Ellipsis size={19} aria-hidden="true" />
+            </summary>
+            <div className="article-opening-menu">
+              {optionsOpen && original && <ArticleSaveActions item={item} />}
+              {alternatives ? openingOptions.map(({mode, label}) => mode === 'original'
+                ? <a key={mode} {...originalLink}>{label}<ArrowUpRight size={14} /></a>
+                : <button key={mode} type="button" onClick={event => {
+                  event.currentTarget.closest('details')!.open = false
+                  open(item.id, mode, item.subscription_id)
+                }}>{label}</button>) : <button type="button" onClick={event => {
+                  event.currentTarget.closest('details')!.open = false
+                  open(item.id, 'rss', item.subscription_id)
+                }}>Open in Reader</button>}
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
   </li>
 }
 
-function subscribeToDay(callback: () => void) {
-  // Check at the next minute boundary and when returning to a sleeping tab.
-  let timer: number
-  function schedule() {
-    timer = window.setTimeout(() => {
-      callback()
-      schedule()
-    }, 60_000 - Date.now() % 60_000)
-  }
-  schedule()
-  document.addEventListener('visibilitychange', callback)
-  return () => {
-    window.clearTimeout(timer)
-    document.removeEventListener('visibilitychange', callback)
-  }
-}
-
-function usePublicationDay(today: boolean, timeZone: string) {
-  const formatter = useMemo(() => today ? new Intl.DateTimeFormat('en-US', {
-    timeZone: timeZone === 'auto' ? undefined : timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }) : undefined, [today, timeZone])
-  const date = useSyncExternalStore(today ? subscribeToDay : () => () => {}, () => {
-    if (!formatter) return
-    const parts = Object.fromEntries(formatter.formatToParts().map(part => [part.type, part.value]))
-    return `${parts.year}-${parts.month}-${parts.day}`
-  })
-  if (formatter) return { published_on: date, time_zone: formatter.resolvedOptions().timeZone }
-}
-
-function Timeline({ source, folder, tags, day, unread, recent, sort, generation, open, showNew, display, sites, selected }: {
+type TimelineOptions = {
   source?: string, folder?: string, tags: string[], unread: boolean, sort: TimelineSort, generation: number,
-  day: ReturnType<typeof usePublicationDay>, recent: boolean,
-  open: (id: string, view: ArticleView, placement: string) => void, showNew: () => void, display: FeedDisplay, sites: Map<string, string | null>, selected: string | null,
-}) {
-  const mark = useFeedReadStatus()
-  const { mutate: recordView } = useRecordFeedView()
-  useEffect(() => {
-    function closeOpeningMenu(event: PointerEvent) {
-      const menu = document.querySelector<HTMLDetailsElement>('.article-opening-options[open]')
-      if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
-    }
-    document.addEventListener('pointerdown', closeOpeningMenu)
-    return () => document.removeEventListener('pointerdown', closeOpeningMenu)
-  }, [])
+  search: string, day?: ReturnType<typeof useListDates>['filter'], recent: boolean,
+}
 
-  const stableSnapshot = useRef<string | undefined>(undefined)
-  const filters = {
-    subscription_id: source, folder_id: folder, tag_id: tags.length ? tags : undefined, unread, ...day,
-  }
+function useFeedTimeline({ source, folder, tags, day, unread, recent, sort, generation, search }: TimelineOptions, enabled: boolean) {
+  const view = { q: search || undefined, subscription_id: source, folder_id: folder, tag_id: tags.length ? tags : undefined, ...day }
+  const filters = { ...view, unread }
+  const queryKey = ['feed-page', { ...filters, recent }, sort, generation]
+  // Keep the cutoff on read-status refetches, and start fresh when switching views.
+  const scope = JSON.stringify(queryKey)
+  const stableSnapshot = useMemo<{ current?: string }>(() => ({}), [scope])
   const timeline = useInfiniteQuery({
-    queryKey: ['feed-page', { ...filters, recent }, sort, generation],
+    enabled, queryKey,
     initialPageParam: undefined as { cursor: string, snapshot: string } | undefined,
-    queryFn: async ({ pageParam }) => {
-      const result = await api.GET('/api/feed-items', { params: { query: {
+    queryFn: async ({ pageParam, signal }) => {
+      const result = await api.GET('/api/feed-items', { signal, params: { query: {
         ...filters, recent, sort, snapshot: pageParam?.snapshot ?? stableSnapshot.current, cursor: pageParam?.cursor,
       } } })
       if (!result.data) throw requestError(result.error, 'Articles could not be loaded.')
@@ -283,76 +230,181 @@ function Timeline({ source, folder, tags, day, unread, recent, sort, generation,
   const snapshot = timeline.data?.pages[0]?.snapshot
   const incoming = useQuery({
     queryKey: ['feed-new-count', filters, snapshot],
-    enabled: !recent && !!snapshot,
-    queryFn: async () => {
-      const result = await api.GET('/api/feed-items/new-count', { params: { query: { ...filters, after: snapshot! } } })
+    enabled: enabled && !recent && !!snapshot,
+    queryFn: async ({ signal }) => {
+      const result = await api.GET('/api/feed-items/new-count', { signal, params: { query: { ...filters, after: snapshot! } } })
       if (!result.data) throw requestError(result.error, 'Could not check for new articles.')
       return result.data.count
     },
     // Keep reconciling if an intermediary drops the event stream.
     refetchInterval: 15_000,
   })
-  const items = timeline.data?.pages.flatMap(page => page.items) ?? []
+  const count = timeline.data?.pages[0]?.unread_count
+  const markQuery = enabled && snapshot && count ? { ...view, recent, snapshot, confirmed_count: count } : undefined
+  return { timeline, incoming, scope, markQuery }
+}
+
+function Timeline({ page, options, open, showNew, display, sites, selected, renderDate }: {
+  renderDate: (timestamp: string) => ReactNode,
+  page: ReturnType<typeof useFeedTimeline>, options: TimelineOptions,
+  open: (id: string, view: ArticleView, placement: string) => void, showNew: () => void, display: FeedDisplay, sites: Map<string, Feed>, selected: string | null,
+}) {
+  const { timeline, incoming } = page
+  const { folder, tags, unread, day, recent, search } = options
+  const end = useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = timeline
   useEffect(() => {
-    if (timeline.isSuccess && items.length === 0 && incoming.data) showNew()
-  }, [timeline.isSuccess, items.length, incoming.data, showNew])
+    if (!end.current || !hasNextPage || isFetching || isFetchNextPageError) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void fetchNextPage({ cancelRefetch: false })
+    }, { rootMargin: '0px 0px 480px' })
+    observer.observe(end.current)
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage])
+  const mark = useFeedReadStatus()
+  const { mutate: recordView } = useRecordFeedView()
+  useEffect(() => {
+    function closeOpeningMenu(event: PointerEvent) {
+      const menu = document.querySelector<HTMLDetailsElement>('.article-opening-options[open]')
+      if (menu && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', closeOpeningMenu)
+    return () => document.removeEventListener('pointerdown', closeOpeningMenu)
+  }, [])
+
+  const pages = timeline.data?.pages ?? []
+  const hasItems = pages.some(page => page.items.length > 0)
+  useEffect(() => {
+    if (timeline.isSuccess && !hasItems && incoming.data) showNew()
+  }, [timeline.isSuccess, hasItems, incoming.data, showNew])
 
   return <>
-    {!!incoming.data && items.length > 0 && <div className="feed-update-slot">
-      <button className="secondary new-feed-items" onClick={() => {
-        window.scrollTo(0, 0)
-        showNew()
-      }}>
-        <ArrowDown size={16} />{incoming.data === 1 ? 'Show 1 new article' : `Show ${incoming.data} new articles`}
-      </button>
-    </div>}
     {timeline.isPending && <p role="status">Loading articles…</p>}
-    {timeline.isError && <p className="error" role="alert">{timeline.error.message}</p>}
+    {timeline.isError && !isFetchNextPageError && <p className="error" role="alert">{timeline.error.message}</p>}
     {mark.error && <p className="error" role="alert">{mark.error.message}</p>}
-    {timeline.isSuccess && !items.length && <div className="empty">
+    {timeline.isSuccess && !hasItems && <div className="empty">
       <span className="empty-icon"><Rss size={29} strokeWidth={1.6} /></span>
-      <h2>{unread ? 'No unread articles' : folder || tags.length ? 'No matching articles' : day ? 'No articles published today' : recent ? 'No recently viewed articles' : 'No articles yet'}</h2>
+      <h2>{search ? 'No matching articles' : unread ? 'No unread articles' : folder || tags.length ? 'No matching articles' : day ? 'No articles published today' : recent ? 'No recently viewed articles' : 'No articles yet'}</h2>
     </div>}
-    {!!items.length && <ul className="feed-list">
-      {items.map(item => <FeedEntry key={item.id} item={item} open={open} display={display} site={sites.get(item.subscription_id)}
-        selected={selected === item.id} openedOriginal={article => {
+    {hasItems && <ul className="feed-list">
+      {pages.flatMap(page => page.items.map(item => <FeedEntry key={item.id} item={item} open={open}
+        libraryId={page.library_ids[item.id]} renderDate={renderDate} display={display}
+        site={sites.get(item.subscription_id)} selected={selected === item.id} openedOriginal={article => {
           recordView(article.id)
           if (display.markAsRead === 'open' && !article.read) mark.mutate({ id: article.id, read: true })
-        }} />)}
+        }} />))}
     </ul>}
-    {timeline.hasNextPage && <div className="pagination">
-      <button className="secondary" type="button" disabled={timeline.isFetchingNextPage}
-        onClick={() => void timeline.fetchNextPage()}>{sort === 'newest' ? 'Load older articles' : 'Load newer articles'}</button>
+    {hasNextPage && <div ref={end} className="timeline-end" role="status">
+      {timeline.isFetchingNextPage ? 'Loading more articles…' : isFetchNextPageError && <>
+        Could not load more articles.
+        <button className="secondary" type="button" onClick={() => void fetchNextPage()}>Retry</button>
+      </>}
     </div>}
   </>
 }
 
-const articleToggles = [
-  { param: 'unread', label: 'Unread Only', Icon: Check },
-  { param: 'today', label: 'Today', Icon: CalendarDays },
+function UnreadToggle({ count, unread }: { count?: number, unread: boolean }) {
+  const [params, setParams] = useSearchParams()
+  return <button type="button" className={`unread-toggle ${unread ? 'primary' : 'secondary'}`}
+    aria-pressed={unread} title={unread ? 'Show read and unread articles' : 'Show unread articles only'}
+    onClick={() => {
+      const next = new URLSearchParams(params)
+      if (unread) next.delete('unread')
+      else next.set('unread', '1')
+      setParams(next)
+    }}>{count ?? '…'} unread</button>
+}
+
+const readActions = [
+  { label: 'Mark All as Read', age: undefined },
+  { label: 'Mark All as Read older than today', age: 'today' },
+  { label: 'Mark All as Read older than a week', age: 'week' },
+  { label: 'Mark All as Read older than 30 days', age: '30-days' },
 ] as const
 
-function FilterSort({ sort, unread, today, tags }: {
+function MarkAllRead({ query, timeZone }: { query?: MarkAllQuery, timeZone: string }) {
+  const mark = useMarkAllRead()
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const expanded = open && !!query && !mark.isPending
+
+  useEffect(() => {
+    if (!expanded) return
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [expanded])
+
+  function close() {
+    setOpen(false)
+    trigger.current?.focus()
+  }
+
+  function focusItem(index: number) {
+    const items = menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')
+    items?.[(index + items.length) % items.length].focus()
+  }
+
+  return <div className="mark-read-menu" ref={menu} onBlur={event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }} onKeyDown={event => {
+    if (event.key === 'Escape' && expanded) {
+      event.preventDefault()
+      close()
+    }
+  }}>
+    <button type="button" className="secondary mark-all-read" disabled={!query || mark.isPending} ref={trigger}
+      aria-label="Mark All as Read" title="Mark All as Read" aria-haspopup="menu" aria-expanded={expanded}
+      onClick={() => setOpen(!open)} onKeyDown={event => {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+          event.preventDefault()
+          setOpen(true)
+          requestAnimationFrame(() => focusItem(event.key === 'ArrowUp' ? -1 : 0))
+        }
+      }}>
+      <CheckCheck size={18} aria-hidden="true" />
+    </button>
+    {expanded && <div className="mark-read-options" role="menu" aria-label="Mark articles as read">
+      {readActions.map(({ label, age }, index) => <button key={label} type="button" role="menuitem"
+        tabIndex={index === 0 ? 0 : -1} onKeyDown={event => {
+          const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: -1 }[event.key]
+          if (next !== undefined) {
+            event.preventDefault()
+            focusItem(next)
+          }
+        }}
+        onClick={() => {
+          close()
+          const zone = timeZone === 'auto' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone
+          mark.mutate({ ...query, older_than: age, time_zone: zone })
+        }}>{label}</button>)}
+    </div>}
+  </div>
+}
+
+const articleToggles = [{ param: 'today', label: 'Today', Icon: CalendarDays }] as const
+
+function FilterSort({ sort, today, tags }: {
   tags: components['schemas']['TagView'][],
-  sort: TimelineSort, unread: boolean, today: boolean,
+  sort: TimelineSort, today: boolean,
 }) {
   const [params, setParams] = useSearchParams()
-  const enabled = { unread, today }
-  const title = ['Filter and sort', ...articleToggles.filter(t => enabled[t.param]).map(t => t.label)].join(' · ')
 
-  function updateFilter(key: 'unread' | 'today' | 'sort', value?: string) {
+  function updateFilter(key: 'today' | 'sort', value?: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next)
   }
 
-  return <FilterMenu tags={tags} title={title} active={unread || today || sort === 'oldest'}>
-    {articleToggles.map(({ param, label, Icon }) =>
-      <button key={param} type="button" className={`filter-toggle ${enabled[param] ? 'primary' : 'secondary'}`}
-        aria-pressed={enabled[param]} onClick={() => updateFilter(param, enabled[param] ? undefined : '1')}>
-        {(param === 'today' || enabled[param]) && <Icon size={16} aria-hidden="true" />}{label}
-      </button>)}
+  return <FilterMenu tags={tags} title={today ? 'Filter and sort · Today' : 'Filter and sort'} active={today || sort === 'oldest'}>
+    <button type="button" className={`filter-toggle ${today ? 'primary' : 'secondary'}`}
+      aria-pressed={today} onClick={() => updateFilter('today', today ? undefined : '1')}>
+      <CalendarDays size={16} aria-hidden="true" />Today
+    </button>
     <label>Sort by
       <select value={sort} onChange={event => updateFilter('sort', event.target.value === 'oldest' ? 'oldest' : undefined)}>
         <option value="newest">Newest first</option>
@@ -369,64 +421,57 @@ function subscribeToReaderWidth(callback: () => void) {
   return () => media.removeEventListener('change', callback)
 }
 
-function SubscriptionTree({ folder, tags }: { folder?: string, tags: string[] }) {
+function SubscriptionTree() {
   const [params] = useSearchParams()
+  const tags = selectedTagIds(params)
   const subscriptions = useSubscriptions()
-  const organization = useOrganization('feeds')
-  const currentFolder = organization.data?.folders.find(row => row.id === folder)
   const [editing, setEditing] = useState<Feed>()
   const articleParams = new URLSearchParams(params)
   articleParams.delete('articles')
   articleParams.delete('list')
-  const viewSwitch = <Link className="secondary feed-view-switch" to={{ pathname: '/feeds', search: articleParams.toString() }}>View Articles</Link>
+  const viewSwitch = <Link className="secondary feed-view-switch" aria-label="View Articles" title="View Articles"
+    to={{ pathname: '/feeds', search: articleParams.toString() }}>
+    <Newspaper size={17} aria-hidden="true" /><span>View Articles</span>
+  </Link>
 
-  const overview = !folder && !tags.length
   const feedback = <>
     {subscriptions.isPending && <p role="status">Loading subscriptions…</p>}
     {subscriptions.error && <p className="error" role="alert">{subscriptions.error.message}</p>}
   </>
 
   return <section className="subscription-tree" aria-label="Subscriptions">
-    {!overview && <>
-      <header className="list-toolbar">
-        <OrganizationHeading kind="feeds" folder={currentFolder} title={currentFolder?.name ?? 'Tagged feeds'} />
-        {viewSwitch}
-      </header>
-      <ActiveOrganizationFilters kind="feeds" />
-    </>}
     <FolderTree kind="feeds" items={(subscriptions.data ?? []).filter(feed => tags.every(tag => feed.tag_ids?.includes(tag)))}
-      overview={overview} viewSwitch={viewSwitch} feedback={feedback} parent={folder} loading={subscriptions.isPending || subscriptions.isError}
-      searchableText={feed => feed.url ?? ''} empty="No subscriptions here." renderItem={feed => {
-        const next = new URLSearchParams(params)
-        for (const key of ['folder', 'tag', 'list', 'articles']) next.delete(key)
-        next.set('source', feed.id)
-        return <>
-          <div className="folder-tree-item">
-            <Link className="folder-tree-link" to={`/feeds?${next}`}>
-              <SiteIcon site={feed.url}><Rss size={18} /></SiteIcon>
-              <span><strong>{feed.title}</strong><small>{feed.url ?? 'Agent-published feed'}</small></span>
-            </Link>
-            <OrganizationLabels kind="feeds" item={feed} showFolder={false} />
-          </div>
-          <button className="icon-button tree-edit" type="button" aria-label={`Edit subscription ${feed.title}`} title="Edit subscription"
-            onClick={() => setEditing(feed)}><Pencil size={16} aria-hidden="true" /></button>
-        </>
-      }} />
+      overview={!tags.length} viewSwitch={viewSwitch} feedback={feedback} loading={subscriptions.isPending || subscriptions.isError}
+      searchableText={feed => feed.url ?? ''} empty="No subscriptions here." renderItem={feed => <>
+        <div className="folder-tree-item">
+          <Link className="folder-tree-link" to={subscriptionPath(feed.id, params)}>
+            <SiteIcon site={feed.url} faviconUrl={feed.favicon_url} />
+            <span><strong>{feed.title}</strong><small>{feed.url ?? 'Agent-published feed'}</small></span>
+          </Link>
+          <OrganizationLabels kind="feeds" item={feed} showFolder={false} />
+        </div>
+        <button className="icon-button tree-edit" type="button" aria-label={`Feed info for ${feed.title}`} title="Feed info" aria-haspopup="dialog"
+          onClick={() => setEditing(feed)}><Info size={16} aria-hidden="true" /></button>
+      </>} />
     {editing && <EditFeedDialog feed={editing} close={() => setEditing(undefined)} />}
   </section>
 }
 
-export function Feeds({ display, readerLayout }: { display: FeedDisplay, readerLayout: 'popup' | 'column' }) {
+type FeedsProps = { display: FeedDisplay }
+
+export function Feeds({ display }: FeedsProps) {
   const [params] = useSearchParams()
-  const folder = params.get('folder') ?? undefined
-  const tags = selectedTagIds(params)
-  if (params.get('list') !== 'subscriptions' || params.has('source') || params.has('article')) {
-    return <ArticleTimeline display={display} readerLayout={readerLayout} />
+  if (params.get('list') === 'subscriptions') {
+    if (!['folder', 'source', 'article'].some(key => params.has(key))) return <SubscriptionTree />
+    const next = new URLSearchParams(params)
+    next.delete('list')
+    return <Navigate replace to={{ pathname: '/feeds', search: next.toString() }} />
   }
-  return <SubscriptionTree key={`${folder}:${tags}`} folder={folder} tags={tags} />
+  const scope = params.get('source') ?? params.get('folder') ?? params.get('list')
+  return <ArticleTimeline key={scope} display={display} />
 }
 
-function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, readerLayout: 'popup' | 'column' }) {
+function ArticleTimeline({ display }: FeedsProps) {
   const [params, setParams] = useSearchParams()
   const source = params.get('source') ?? undefined
   const folder = params.get('folder') ?? undefined
@@ -437,30 +482,40 @@ function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, read
   const view = requestedView === 'reader' || requestedView === 'browser' ? requestedView : 'rss'
   const unread = params.get('unread') === '1'
   const recent = params.get('list') === 'recent'
-  const day = usePublicationDay(params.get('today') === '1', display.timeZone)
+  const dates = useListDates()
+  const day = params.get('today') === '1' ? dates.filter : undefined
   const sort = params.get('sort') === 'oldest' ? 'oldest' : 'newest'
   const wide = useSyncExternalStore(subscribeToReaderWidth, () => window.matchMedia(readerColumnQuery).matches)
-  const column = readerLayout === 'column' && wide
+  const column = display.readerLayout === 'column' && wide
   const [notice, setNotice] = useState('')
   const [generation, setGeneration] = useState(0)
   const [editing, setEditing] = useState<string>()
   const client = useQueryClient()
   const subscriptions = useSubscriptions()
   const feed = subscriptions.data?.find(item => item.id === source)
+  const [input, setInput] = useState('')
+  const search = input.trim()
+  const debounced = useDebouncedInput(search)
+  const ready = !search || search === debounced
+  const options: TimelineOptions = { source, folder, tags, day, unread, recent, sort, generation, search }
+  const page = useFeedTimeline(options, ready && !!subscriptions.data?.length && (!source || !!feed))
+  const unreadCount = subscriptions.data?.length === 0 ? 0 : page.timeline.data?.pages[0]?.unread_count
   const organization = useOrganization('feeds')
   const currentFolder = organization.data?.folders.find(row => row.id === folder)
   const subscriptionsParams = new URLSearchParams(params)
   for (const key of ['source', 'article', 'view', 'placement', 'list', 'articles']) subscriptionsParams.delete(key)
   if (feed?.folder_id) subscriptionsParams.set('folder', feed.folder_id)
-  subscriptionsParams.set('list', 'subscriptions')
+  else subscriptionsParams.set('list', 'subscriptions')
+  const upLabel = feed?.folder_id ? 'Up to feed folder' : 'Back to subscriptions'
   const title = recent ? 'Recently viewed' : currentFolder?.name ?? feed?.title ?? (tags.length ? 'Tagged articles' : folder || source ? 'Articles' : 'All Feeds')
-  const sites = new Map(subscriptions.data?.map(item => [item.id, item.url]))
+  const sites = new Map(subscriptions.data?.map(item => [item.id, item]))
   const showNew = useRef(() => setGeneration(value => value + 1)).current
 
   useEffect(() => {
     const events = new EventSource('/api/feed-events')
     function update() {
       void client.invalidateQueries({ queryKey: subscriptionsKey })
+      void client.invalidateQueries({ queryKey: ['feed-info'] })
       void client.invalidateQueries({ queryKey: ['feed-new-count'] })
       void client.invalidateQueries({ queryKey: ['feed-page'] })
     }
@@ -468,7 +523,20 @@ function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, read
     return () => events.close()
   }, [client])
 
+  // Rewrapping earlier headlines should not move the chosen row off screen.
+  const anchor = useRef<{ row: HTMLElement, top: number } | null>(null)
+  useLayoutEffect(() => {
+    const saved = anchor.current
+    anchor.current = null
+    if (saved?.row.isConnected) window.scrollBy(0, saved.row.getBoundingClientRect().top - saved.top)
+  }, [selected])
+
   function open(id: string | null, articleView: ArticleView = 'rss', selectedPlacement = placement) {
+    const anchorId = id ?? selected
+    if (column && anchorId && (!id || !selected)) {
+      const row = document.querySelector<HTMLElement>(`.feed-row[data-article-id="${CSS.escape(anchorId)}"]`)
+      if (row) anchor.current = { row, top: row.getBoundingClientRect().top }
+    }
     const next = new URLSearchParams(params)
     if (id) next.set('article', id)
     else next.delete('article')
@@ -480,22 +548,38 @@ function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, read
   }
 
   return <div className={selected && column ? 'feed-workspace with-reader' : 'feed-workspace'}>
-    <section className="feed-timeline" aria-label="Articles">
-      <div className="list-toolbar">
-        {source && <Link className="secondary toolbar-folder-edit" to={`/feeds?${subscriptionsParams}`}
-          aria-label="Back to subscriptions" title="Back to subscriptions"><ArrowUp size={17} aria-hidden="true" /></Link>}
-        <OrganizationHeading kind="feeds" folder={currentFolder} title={title} showFolderEdit={false} />
-        {!source && !recent && <Link className="secondary feed-view-switch"
-          to={`/feeds?${subscriptionsParams}`}>View Subscriptions</Link>}
-        <FilterSort sort={sort} unread={unread} today={!!day} tags={organization.data?.tags ?? []} />
-        {feed && <details className="feed-source-control" key={feed.id}>
-          <summary className="secondary" aria-label="Feed info" title="Feed info">
-            <Info size={17} aria-hidden="true" />
-          </summary>
-          <FeedInfo feed={feed} formatDate={display.formatDate} edit={() => setEditing(feed.id)} />
-        </details>}
+    <section className="feed-timeline" id="feed-timeline" aria-label="Articles">
+      <div className="feed-controls" ref={observeControls}>
+        <div className="list-toolbar">
+          <WorkspaceMenuButton />
+          {source && <Link className="icon-button toolbar-up" to={`/feeds?${subscriptionsParams}`}
+            aria-label={upLabel} title={upLabel}><ArrowUp size={17} aria-hidden="true" /></Link>}
+          <OrganizationHeading kind="feeds" folder={currentFolder} title={title} showFolderEdit={false}>
+            {feed && <button type="button" className="icon-button feed-source-control" aria-label="Feed info"
+              title="Feed info" aria-haspopup="dialog" onClick={() => setEditing(feed.id)}>
+              <Info size={17} aria-hidden="true" />
+            </button>}
+          </OrganizationHeading>
+          <ToolbarSearch label="Search articles" value={input} onChange={setInput} maxLength={200} />
+          <UnreadToggle unread={unread} count={unreadCount ?? undefined} />
+          <MarkAllRead key={page.scope} query={page.markQuery} timeZone={display.timeZone} />
+          {!source && !recent && !folder && <Link className="secondary feed-view-switch"
+            to={`/feeds?${subscriptionsParams}`} aria-label="View Subscriptions" title="View Subscriptions">
+            <ListTree size={17} aria-hidden="true" /><span>View Subscriptions</span>
+          </Link>}
+          <FilterSort sort={sort} today={!!day} tags={organization.data?.tags ?? []} />
+        </div>
+        <ActiveOrganizationFilters kind="feeds" toggles={articleToggles} />
+        {selected && column && display.widthError && <p role="alert" className="error">{display.widthError.message}</p>}
+        {!!page.incoming.data && !!page.timeline.data?.pages[0].items.length && <div className="feed-update-slot">
+          <button className="secondary new-feed-items" onClick={() => {
+            window.scrollTo(0, 0)
+            showNew()
+          }}>
+            <ArrowUp size={16} aria-hidden="true" />{page.incoming.data === 1 ? 'Show 1 new article' : `Show ${page.incoming.data} new articles`}
+          </button>
+        </div>}
       </div>
-      <ActiveOrganizationFilters kind="feeds" toggles={articleToggles} />
       {notice && <p className="notice" role="status">{notice}</p>}
       {subscriptions.isPending && <p role="status">Loading subscriptions…</p>}
       {subscriptions.error && <p className="error" role="alert">{subscriptions.error.message}</p>}
@@ -505,9 +589,8 @@ function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, read
         <p>Add an RSS or Atom feed, or a website that publishes one.</p>
       </div>}
       {!!subscriptions.data?.length && (source && !feed ? <p role="status">This subscription is unavailable.</p>
-        : <Timeline key={`${recent}:${source}:${folder}:${tags}:${day?.published_on}:${day?.time_zone}:${unread}:${sort}:${generation}`}
-          source={source} folder={folder} tags={tags} day={day} recent={recent}
-          unread={unread} sort={sort} generation={generation} open={open} showNew={showNew} display={display} sites={sites} selected={selected} />)}
+        : <Timeline key={page.scope} page={page} options={options} open={open} showNew={showNew}
+          display={display} sites={sites} selected={selected} renderDate={dates.render} />)}
     </section>
     {feed && editing === feed.id && <EditFeedDialog feed={feed} close={() => setEditing(undefined)} removed={() => {
       setNotice('Subscription removed.')
@@ -516,7 +599,9 @@ function ArticleTimeline({ display, readerLayout }: { display: FeedDisplay, read
       setParams(next)
       showNew()
     }} />}
+    {selected && column && <ColumnDivider kind="reader" value={display.feedListPercent ?? 39}
+      save={feed_list_percent => display.change({ feed_list_percent })} />}
     {selected && <Reader key={selected} id={selected} placement={placement} view={view} changeView={mode => open(selected, mode)}
-      close={() => open(null)} column={column} display={display} />}
+      close={() => open(null)} column={column} display={display} sites={sites} />}
   </div>
 }

@@ -88,7 +88,7 @@ def delete_account_data(kind: Kind, viewer=Depends(viewer_session), db: Session 
 
 def write_records(archive: ZipFile, name: str, db: Session, model, statement):
     columns = [column for column in model.__table__.columns
-               if column.key not in {"account", "published_by", "restore_account"}]
+               if column.key not in {"account", "published_by", "restore_account", "read_batch_id"}]
     write_rows(archive, name, db, statement.with_only_columns(*columns))
 
 

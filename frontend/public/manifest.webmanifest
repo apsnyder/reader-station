@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "name": "Reader Station",
+  "short_name": "Reader Station",
+  "description": "Follow feeds, organize bookmarks, and read saved articles and books offline.",
+  "lang": "en",
+  "theme_color": "#fffefb",
+  "background_color": "#fbfaf7",
+  "icons": [
+    { "src": "/assets/pwa/signal-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/pwa/signal-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/pwa/signal-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Feeds", "url": "/feeds" },
+    { "name": "Bookmarks", "url": "/bookmarks" },
+    { "name": "Read Later", "url": "/read-later" }
+  ]
+}

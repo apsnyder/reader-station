@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -10,11 +11,14 @@ from .db import Base
 class ReaderSettings(Base):
     __tablename__ = "reader_settings"
     __table_args__ = (
+        CheckConstraint("device IN ('desktop', 'mobile')", name="reader_settings_device"),
         CheckConstraint("theme IN ('light', 'dark', 'sepia')"),
         CheckConstraint("font_size BETWEEN 14 AND 32"),
     )
 
     account: Mapped[str] = mapped_column(String(64), primary_key=True)
+    device: Mapped[str] = mapped_column(String(7), primary_key=True, server_default="desktop")
+    display: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     theme: Mapped[str | None] = mapped_column(String(8))
     font_size: Mapped[int] = mapped_column(server_default="18")
 

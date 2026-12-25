@@ -3,4 +3,4 @@ name: reader-station
 description: Portable deployment for the Reader Station web app and ingestion worker
 type: application
 version: 0.3.0
-appVersion: "0.13.0"
+appVersion: "0.15.0"

@@ -39,6 +39,7 @@ def test_article_saves_and_bookmark_read_later(account_client, title):
     assert duplicate.headers["X-Reader-Created"] == "false"
     assert duplicate.json()["id"] == saved["id"]
     assert client.get(path).json()["library_id"] == saved["id"]
+    assert client.get("/api/feed-items").json()["library_ids"] == {article["id"]: saved["id"]}
     assert client.get("/api/bookmarks").json()[0]["library_id"] == saved["id"]
     same_article = client.post("/api/library/feed", json={"item_id": article["id"]}).raise_for_status()
     assert same_article.headers["X-Reader-Created"] == "false"
@@ -50,10 +51,12 @@ def test_article_saves_and_bookmark_read_later(account_client, title):
         assert detail["bookmark_id"] is None
     client.post("/api/subscriptions", headers=other, json={"url": subscription["url"]}).raise_for_status()
     assert client.get(path, headers=other).json() == state
+    assert client.get("/api/feed-items", headers=other).json()["library_ids"] == {}
     client.delete(f"/api/bookmarks/{bookmark['id']}").raise_for_status()
     assert client.get(path).json() == {**state, "library_id": saved["id"]}
     client.delete(f"/api/library/{saved['id']}").raise_for_status()
     assert client.get(path).json() == state
+    assert client.get("/api/feed-items").json()["library_ids"] == {}
 
 
 def test_read_later_bookmarks_match_the_original_url_per_account(account_client):

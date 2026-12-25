@@ -1,39 +1,38 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { ArrowUp, BookOpen, FileText, Folder, Inbox, Link2, Search } from 'lucide-react'
+import { ArrowUp, BookOpen, FileText, Folder, Globe, Inbox, Link2 } from 'lucide-react'
 import type { components } from './api-schema'
 import { useItemDrag } from './item-move'
 import { compareText as compare, useItemSort } from './item-sort'
 import { FilterMenu } from './filter-menu'
+import { ToolbarSearch } from './toolbar-search'
+import { WorkspaceMenuButton } from './sidebar'
+import { observeControls } from './toolbar'
+import { useListDates } from './list-dates'
 import { SiteIcon } from './list-image'
-import { OrganizationActions, OrganizationHeading, sectionLabels } from './organization'
+import { ActiveOrganizationFilters, OrganizationActions, OrganizationHeading, sectionLabels } from './organization'
 import './bookmarks.css'
 
 type TableItem = components['schemas']['BookmarkRow'] | components['schemas']['LibraryRow']
 type Organization = components['schemas']['OrganizationView']
-export function ItemTable<Item extends TableItem>({ items, organization, actions, timeZone, feedback, loaded,
-  kind, title, overview, hideFolder, empty, recent, offline, openOriginal, folder }: {
-  items: Item[], organization?: Organization, actions: (item: Item) => ReactNode,
-  timeZone: string, feedback: ReactNode, loaded: boolean, kind: 'bookmarks' | 'read-later',
-  title: string, overview: boolean, hideFolder?: boolean, empty: string, recent?: boolean,
-  offline?: boolean, openOriginal?: (id: string) => void, folder?: components['schemas']['FolderView'],
-}) {
-  const [params, setParams] = useSearchParams()
-  const location = useLocation()
-  const library = kind === 'read-later'
-  const collection = library ? params.get('collection') : null
-  const [search, setSearch] = useState('')
-  const defaultSort = recent ? 'viewed' : folder ? 'custom' : 'added'
-  const { columns, field, descending, active, sort, controls, Direction } = useItemSort(defaultSort, hideFolder, library)
-  const customFolder = field === 'custom' && !offline ? folder?.id : undefined
-  const drag = useItemDrag(kind, customFolder)
-  const searchLabel = library ? 'Search saved items' : 'Search bookmarks'
-  const date = useMemo(() => new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium', timeZone: timeZone === 'auto' ? undefined : timeZone,
-  }), [timeZone])
 
+const collectionFilters = [
+  { param: 'collection', value: 'websites', label: 'Web Pages', Icon: Globe },
+  { param: 'collection', value: 'books', label: 'Books', Icon: BookOpen },
+]
+
+export function ItemToolbar({ kind, children }: { kind: 'bookmarks' | 'read-later', children: ReactNode }) {
+  return <header className="item-controls" ref={observeControls}>
+    <div className="list-toolbar"><WorkspaceMenuButton />{children}</div>
+    <ActiveOrganizationFilters kind={kind} toggles={kind === 'read-later' ? collectionFilters : undefined} />
+  </header>
+}
+
+export function useItemRows<Item extends TableItem>(items: Item[], organization: Organization | undefined,
+  { field, descending }: ReturnType<typeof useItemSort>, hideFolder = false) {
+  const [search, setSearch] = useState('')
   const rows = useMemo(() => {
-    const folders = new Map(organization?.folders.map(folder => [folder.id, folder]))
+    const folders = new Map(hideFolder ? [] : organization?.folders.map(folder => [folder.id, folder]))
     const tags = new Map(organization?.tags.map(tag => [tag.id, tag.name]))
     const term = search.trim().toLocaleLowerCase()
     const entries = items.map((item, index) => {
@@ -43,7 +42,7 @@ export function ItemTable<Item extends TableItem>({ items, organization, actions
       const names = (item.tag_ids ?? []).flatMap(id => tags.get(id) ?? [])
       const url = 'url' in item ? item.url : item.original_url
       const source = 'kind' in item ? item.kind === 'article' ? item.source_title ?? 'Article' : item.kind.toUpperCase() : ''
-      return { item, index, url, source, folder: path.at(-1) ?? 'Unfiled', path: path.join(' / ') || 'Unfiled', names }
+      return { item, index, url, source, folder: path.at(-1) ?? 'Unfiled', path: hideFolder ? '' : path.join(' / ') || 'Unfiled', names }
     }).filter(({ item, url, source, path, names }) => !term || [item.title, url ?? '', source, path, ...names.map(name => '#' + name)]
       .some(value => value.toLocaleLowerCase().includes(term)))
     return entries.sort((a, b) => {
@@ -58,24 +57,41 @@ export function ItemTable<Item extends TableItem>({ items, organization, actions
       }
       return (descending ? -order : order) || compare(a.item.title, b.item.title)
     })
-  }, [organization, items, search, field, descending])
+  }, [organization, items, search, field, descending, hideFolder])
+
+  return { rows, search, setSearch }
+}
+
+export function ItemTable<Item extends TableItem>({ items, organization, actions, feedback, loaded,
+  kind, title, overview, hideFolder, empty, recent, offline, openOriginal, folder }: {
+  items: Item[], organization?: Organization, actions: (item: Item) => ReactNode,
+  feedback: ReactNode, loaded: boolean, kind: 'bookmarks' | 'read-later',
+  title: string, overview: boolean, hideFolder?: boolean, empty: string, recent?: boolean,
+  offline?: boolean, openOriginal?: (id: string) => void, folder?: components['schemas']['FolderView'],
+}) {
+  const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const library = kind === 'read-later'
+  const collection = library ? params.get('collection') : null
+  const defaultSort = recent ? 'viewed' : folder ? 'custom' : 'added'
+  const sorting = useItemSort(defaultSort, hideFolder, library)
+  const { columns, field, descending, active, sort, controls, Direction } = sorting
+  const { rows, search, setSearch } = useItemRows(items, organization, sorting, hideFolder)
+  const customFolder = field === 'custom' && !offline ? folder?.id : undefined
+  const drag = useItemDrag(kind, customFolder)
+  const searchLabel = library ? 'Search saved items' : 'Search bookmarks'
+  const dates = useListDates()
 
   return <section className="bookmarks-overview">
-    <header className="list-toolbar">
+    <ItemToolbar kind={kind}>
       {!overview ? <>
-        {!folder && <Link to={'/' + kind} className="secondary toolbar-folder-edit" aria-label={'Up to ' + sectionLabels[kind].all}>
+        {!folder && <Link to={'/' + kind} className="icon-button toolbar-up" aria-label={'Up to ' + sectionLabels[kind].all}>
           <ArrowUp size={17} aria-hidden="true" />
         </Link>}
         <OrganizationHeading kind={kind} title={title} folder={folder} />
-      </> : <>
-        <h1 className="visually-hidden">{title}</h1>
-        <label className="folder-tree-search">
-          <Search size={18} aria-hidden="true" />
-          <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={search}
-            onChange={event => setSearch(event.target.value)} />
-        </label>
-        {!offline && <OrganizationActions kind={kind} />}
-      </>}
+      </> : <div className="toolbar-title"><h1 className="workspace-title">{title}</h1></div>}
+      <ToolbarSearch label={searchLabel} value={search} onChange={setSearch} />
+      {overview && !offline && <OrganizationActions kind={kind} />}
       <FilterMenu tags={organization?.tags ?? []} active={active || !!collection}>
         {library && <label className="library-type">Type
           <select value={collection ?? ''} onChange={event => {
@@ -91,7 +107,7 @@ export function ItemTable<Item extends TableItem>({ items, organization, actions
         </label>}
         {controls}
       </FilterMenu>
-    </header>
+    </ItemToolbar>
     {feedback}
     {drag.error && <p role="alert" className="error">{drag.error.message}</p>}
     {loaded && (rows.length ? <table className="bookmark-table" data-unfiled={!!hideFolder} data-library={library} aria-label={title}>
@@ -124,7 +140,7 @@ export function ItemTable<Item extends TableItem>({ items, organization, actions
                 aria-label={library ? 'Open original site for ' + item.title : undefined}
                 onClick={() => openOriginal?.(item.id)} onAuxClick={event => { if (event.button === 1) openOriginal?.(item.id) }}>{url}</a>
             : <span>{source}</span>}</td>
-          <td className="bookmark-date">{item.created_at && <time dateTime={item.created_at}>{date.format(new Date(item.created_at))}</time>}</td>
+          <td className="bookmark-date">{item.created_at && dates.render(item.created_at)}</td>
           {!hideFolder && <td className="bookmark-folder">
             <Link to={folderLink} title={path}><Icon size={14} aria-hidden="true" /><span>{folder}</span></Link>
           </td>}

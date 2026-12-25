@@ -2,9 +2,11 @@ import { ArticleSaveActions } from './save-actions'
 import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUpRight, Check, Circle, Share2, X } from 'lucide-react'
+import { ArrowUpRight, Check, Circle, Share2 } from 'lucide-react'
 import { api, requestError } from './client'
+import { DialogClose, showDialog } from './dialog-close'
 import { articleImageUrl } from './list-image'
+import { SubscriptionLink } from './subscription-link'
 import { ReaderMarkup } from './reader-markup'
 import { parseReaderMarkdown } from './reader-markdown'
 import { ReaderFormatting } from './reader-formatting'
@@ -18,16 +20,17 @@ import type { BrowserArticle, BrowserBlock } from './browser-session'
 import type { components } from './api-schema'
 
 type FeedArticle = components['schemas']['FeedArticle']
+type Feed = components['schemas']['SubscriptionView']
 type ArticleImage = components['schemas']['ArticleImage']
 type Preferences = components['schemas']['ReaderPreferences']
 type ReaderView = 'rss' | 'reader' | 'browser'
 
-export function Reader({ id, placement, view, changeView, close, column = false, display }: {
+export function Reader({ id, placement, view, changeView, close, column = false, display, sites }: {
   id: string, placement?: string, view: ReaderView, changeView: (view: ReaderView) => void, close: () => void, column?: boolean,
-  display: FeedDisplay,
+  display: FeedDisplay, sites: ReadonlyMap<string, Feed>,
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const closeButton = useRef<HTMLButtonElement>(null)
+  const readerColumn = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLElement | null>(null)
   const article = useQuery({
     queryKey: ['feed-article', id, placement],
@@ -102,8 +105,8 @@ export function Reader({ id, placement, view, changeView, close, column = false,
   useEffect(() => {
     const element = dialog.current
     if (!trigger.current && document.activeElement instanceof HTMLElement) trigger.current = document.activeElement
-    if (column) closeButton.current?.focus({ preventScroll: true })
-    else element?.showModal()
+    if (column) readerColumn.current?.focus({ preventScroll: true })
+    else showDialog(element)
     return () => element?.close()
   }, [column])
 
@@ -126,14 +129,13 @@ export function Reader({ id, placement, view, changeView, close, column = false,
         <option value="reader">Open web content</option>
         <option value="browser">Use my browser session</option>
       </select>}
-    <button ref={closeButton} className="icon-button close-control reader-close" type="button" aria-label="Close Reader"
-      title="Close Reader" onClick={dismiss}><X size={20} /></button>
+    <DialogClose className="reader-close" label="Close Reader" close={dismiss} />
     {(article.isPending || !preferencesReady || publisherPending || browserPending) && <p className="reader-message" role="status">
       {browserPending ? 'Loading with your browser session…' : publisherPending ? 'Loading publisher text…' : 'Loading article…'}
     </p>}
     {article.error && <p className="reader-message error" role="alert">{article.error.message}</p>}
     {article.data && ready && <ReaderContent key={view}
-      article={article.data} appearance={appearance} formatDate={display.formatDate}
+      article={article.data} site={sites.get(article.data.subscription_id)} appearance={appearance} formatDate={display.formatDate}
       updateRead={updateRead} marking={mark.isPending} markError={mark.error?.message}
       onReaderScroll={() => autoMark('scroll')}
       publisherBody={publisherBody} publisherContent={usePublisher ? publisher.data?.content : undefined}
@@ -142,7 +144,7 @@ export function Reader({ id, placement, view, changeView, close, column = false,
       retryBrowser={() => void browser.refetch()}
       preferencesError={preferences.error?.message} />}
   </>
-  if (column) return <aside className="feed-reader reader-column" data-reader-theme={appearance.theme ?? undefined}
+  if (column) return <aside ref={readerColumn} tabIndex={-1} className="feed-reader reader-column" data-reader-theme={appearance.theme ?? undefined}
     aria-label="Reader" onKeyDown={event => { if (event.key === 'Escape') dismiss() }}>
     {content}
   </aside>
@@ -153,9 +155,9 @@ export function Reader({ id, placement, view, changeView, close, column = false,
   </dialog>
 }
 
-function ReaderContent({ article: item, appearance, preferencesError, publisherBody, publisherContent, publisherUnavailable,
+function ReaderContent({ article: item, site, appearance, preferencesError, publisherBody, publisherContent, publisherUnavailable,
   browserArticle, retryBrowser, formatDate, updateRead, marking, markError, onReaderScroll }: {
-  article: FeedArticle, appearance: Preferences, preferencesError?: string,
+  article: FeedArticle, site?: Feed, appearance: Preferences, preferencesError?: string,
   publisherBody?: string | null, publisherContent?: components['schemas']['PublisherView']['content'], publisherUnavailable: boolean,
   browserArticle?: BrowserArticle, retryBrowser: () => void,
   formatDate: FeedDisplay['formatDate'], updateRead: (read: boolean) => void, marking: boolean,
@@ -247,8 +249,11 @@ function ReaderContent({ article: item, appearance, preferencesError, publisherB
     <div className="reader-scroll" ref={viewport} tabIndex={0} aria-label="Article text" role="region"
       aria-busy={!positionLoaded}>
       <article>
-        <p className="feed-item-meta">{item.ai_generated && <span className="ai-attribution">AI generated · </span>}{item.source_title} · <time dateTime={timestamp}>{formatDate(timestamp)}</time>
-          {item.author && ` · ${item.author}`}</p>
+        <p className="feed-item-meta">
+          {item.ai_generated && <span className="ai-attribution">AI generated · </span>}
+          <SubscriptionLink item={item} site={site} /> · <time dateTime={timestamp}>{formatDate(timestamp)}</time>
+          {item.author && ` · ${item.author}`}
+        </p>
         <h2 className="article-title">{item.original_url
           ? <a href={item.original_url} target="_blank" rel="noopener noreferrer">{item.title.slice(0, lastWord)}
             <span className="article-link-end">{item.title.slice(lastWord)} <ArrowUpRight size={19} aria-hidden="true" /></span>

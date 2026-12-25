@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.routing import Route
@@ -30,7 +30,8 @@ from .library import BookmarkRow, bookmark_rows, router as library_router
 
 from .mcp_server import protected_mcp, server
 from .organization import Assignment, ItemMove, ItemNotes, add_organization, reorder_item, router as organization_router
-from .reader import router as reader_router
+from .reader import Device, DisplayPreferences, router as reader_router
+from .reader_models import ReaderSettings
 
 # FastMCP's own localhost protection can be replaced by the fixed origin guard below.
 server.settings.transport_security.enable_dns_rebinding_protection = False
@@ -103,11 +104,14 @@ def ready():
 class ViewerInfo(Viewer):
     version: str
     account_scope: str
+    display: dict[Device, DisplayPreferences]
 
 
 @app.get("/api/viewer")
-def current_viewer(viewer=Depends(viewer_session)) -> ViewerInfo:
-    return ViewerInfo(**viewer[1].model_dump(), version=__version__, account_scope=viewer[0])
+def current_viewer(viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> ViewerInfo:
+    display = db.execute(select(ReaderSettings.device, ReaderSettings.display)
+                         .where(ReaderSettings.account == viewer[0])).all()
+    return ViewerInfo(**viewer[1].model_dump(), version=__version__, account_scope=viewer[0], display=dict(display))
 
 
 @app.get("/api/bookmarks", response_model_exclude_unset=True)
@@ -208,6 +212,14 @@ def web_app():
     if not index.is_file():
         raise HTTPException(503, "Frontend build is unavailable")
     return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest():
+    manifest = web_root / "manifest.webmanifest"
+    if not manifest.is_file():
+        raise HTTPException(404, "Installation requires a production build.")
+    return FileResponse(manifest, media_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/reader-offline.js", include_in_schema=False)

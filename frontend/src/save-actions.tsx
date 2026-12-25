@@ -86,25 +86,16 @@ async function saveArticle(item: FeedItem, restore?: components['schemas']['Save
   return { saved: result.data, response: result.response }
 }
 
-export function ArticleSaveActions({ item, toolbar = false }: { item: FeedItem, toolbar?: boolean }) {
+function useArticleToggle(item: FeedItem, libraryId?: string | null, bookmarkId?: string | null) {
   const client = useQueryClient()
   const feedback = useActionFeedback()
-  const saves = useQuery({
-    queryKey: ['article-saves', item.id],
-    queryFn: async ({ signal }) => {
-      const result = await api.GET('/api/library/feed/{item_id}/saves', { params: { path: { item_id: item.id } }, signal })
-      if (!result.data) throw requestError(result.error, 'Could not check saved items.')
-      return result.data
-    },
-  })
   const toggleBookmark = useToggleBookmark()
-  const toggle = useMutation({
+  return useMutation({
     mutationFn: async (destination: Destination) => {
-      const { bookmark_id, bookmark_url, library_id } = saves.data!
       if (destination === 'bookmarks') {
-        if (bookmark_url) await toggleBookmark(bookmark_url, item.title, bookmark_id)
-      } else if (library_id) {
-        const params = { path: { item_id: library_id } }
+        if (item.original_url) await toggleBookmark(item.original_url, item.title, bookmarkId)
+      } else if (libraryId) {
+        const params = { path: { item_id: libraryId } }
         const previous = await api.GET('/api/library/{item_id}/edit', { params })
         if (!previous.data && previous.response.status !== 404) throw requestError(previous.error, 'Could not read the saved article.')
         const result = await api.DELETE('/api/library/{item_id}', { params })
@@ -116,7 +107,7 @@ export function ArticleSaveActions({ item, toolbar = false }: { item: FeedItem, 
               custom_title: title_edited ? title : null, location: location?.kind === 'article' ? location : null })
           } })
         }
-        await removeOffline(library_id).catch(() => undefined)
+        await removeOffline(libraryId).catch(() => undefined)
       } else {
         const { saved, response } = await saveArticle(item)
         feedback.addedToLibrary(saved, response)
@@ -127,9 +118,33 @@ export function ArticleSaveActions({ item, toolbar = false }: { item: FeedItem, 
         void client.invalidateQueries({ queryKey: ['bookmarks'] })
         void client.invalidateQueries({ queryKey: [destination === 'library' ? 'library' : 'feed-recommendations'] })
       }
-      await client.invalidateQueries({ queryKey: ['article-saves'] })
+      if (destination === 'library') await client.invalidateQueries({ queryKey: ['feed-page'] })
+      await client.invalidateQueries({ queryKey: ['article-saves', item.id] })
     },
   })
+}
+
+export function ArticleReadLater({ item, libraryId }: { item: FeedItem, libraryId?: string }) {
+  const toggle = useArticleToggle(item, libraryId)
+  const feedback = useActionFeedback()
+  const label = libraryId ? 'Remove from Read Later' : 'Save to Read Later'
+  return <button className="icon-button" type="button" title={label} aria-label={label}
+    aria-pressed={!!libraryId} disabled={toggle.isPending}
+    onClick={() => toggle.mutate('library', { onError: error => feedback.notify({ message: error.message }) })}>
+    <LibraryBig size={17} aria-hidden="true" />
+  </button>
+}
+
+export function ArticleSaveActions({ item, toolbar = false }: { item: FeedItem, toolbar?: boolean }) {
+  const saves = useQuery({
+    queryKey: ['article-saves', item.id],
+    queryFn: async ({ signal }) => {
+      const result = await api.GET('/api/library/feed/{item_id}/saves', { params: { path: { item_id: item.id } }, signal })
+      if (!result.data) throw requestError(result.error, 'Could not check saved items.')
+      return result.data
+    },
+  })
+  const toggle = useArticleToggle(item, saves.data?.library_id, saves.data?.bookmark_id)
   const later = !!saves.data?.library_id
   const bookmarked = !!item.original_url && !!saves.data?.bookmark_id
   const disabled = !saves.data || saves.isError || saves.isFetching || toggle.isPending
@@ -148,10 +163,10 @@ export function ArticleSaveActions({ item, toolbar = false }: { item: FeedItem, 
     </div>
   }
   const actions = <div className="article-save-actions" role="group" aria-label="Save article">
-    <button type="button" disabled={disabled} aria-pressed={later} title={laterLabel}
+    {toolbar && <button type="button" disabled={disabled} aria-pressed={later} title={laterLabel}
       onClick={() => toggle.mutate('library')}>
       <LibraryBig size={16} aria-hidden="true" />Read Later{later && <Check size={16} aria-hidden="true" />}
-    </button>
+    </button>}
     {item.original_url && <button type="button" disabled={disabled} aria-pressed={bookmarked} title={bookmarked ? 'Remove from Bookmarks' : 'Save to Bookmarks'}
       onClick={() => toggle.mutate('bookmarks')}>
       <Bookmark size={16} aria-hidden="true" />Save to Bookmarks{bookmarked && <Check size={16} aria-hidden="true" />}

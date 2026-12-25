@@ -4,6 +4,8 @@
 
 Reader Station is a self-hosted web app for following RSS and Atom feeds, organizing bookmarks, and reading saved articles, PDFs, and DRM-free EPUBs. Follow a publisher, bookmark a useful link, or save a copy to read offline. Your library and reading positions sync through your own server.
 
+Install the app from **Account → Install Reader Station** on HTTPS or a local loopback address. See [installation and offline use](docs/guide.md#install-reader-station) for device instructions and update behavior.
+
 <p align="center">
   <a href="docs/reader-station.png"><img src="docs/reader-station.png" width="640" alt="Reader Station demo showing feed folders and tags, a list of articles, and an illustrated article open in the Reader pane"></a>
 </p>
@@ -91,7 +93,7 @@ The [chart](deploy/helm/reader-station/) installs separate web and worker Deploy
 1. Build the image for your nodes and push it to a registry they can pull from. Replace the example registry and choose a new tag for each build.
 
    ```sh
-   image=registry.example.org/reader-station:0.13.0
+   image=registry.example.org/reader-station:0.15.0
    docker build -t "$image" .
    docker push "$image"
    ```

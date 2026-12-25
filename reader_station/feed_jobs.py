@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .db import engine
 from .feed_catalog import catalog_candidates
-from .feed_discovery import discover_feed_urls
+from .feed_discovery import discover_favicon, discover_feed_urls
 from .feed_fetch import FeedError, OriginBusy, fetch
 from .feed_models import FeedDiscovery, FeedItem, FeedSource, PublisherArticle, Subscription
 from .library_models import LibraryItem
@@ -253,6 +253,7 @@ def poll_feed(source_id: str):
         requested_url = source.requested_url
         poll_url = source.poll_url
         cached_url = source.feed_url
+        favicon = source.favicon_url
         validators = {header: value for header, value in (
             ("If-None-Match", source.etag), ("If-Modified-Since", source.last_modified),
         ) if value}
@@ -275,17 +276,23 @@ def poll_feed(source_id: str):
                 source.next_poll_at = datetime.now(UTC) + timedelta(seconds=delay + random.randint(0, 15))
         return
 
+    if parsed and parsed.icon:
+        favicon = parsed.icon
+    elif not favicon:
+        favicon = asyncio.run(discover_favicon(downloaded.url, origin_lock))
+
     with Session(engine()) as db, db.begin():
-        if parsed and parsed[2]:
+        if parsed and parsed.entries:
             db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": FEED_SNAPSHOT_LOCK})
         received_at = db.scalar(select(func.clock_timestamp()))
         source = db.get(FeedSource, key, with_for_update=True)
         if source is None:
             return
+        source.favicon_url = favicon
         if parsed:
             source.feed_url = str(downloaded.url)
             source.poll_url = discovered_url
-            source.kind, source.title, entries = parsed
+            source.kind, source.title, entries = parsed.kind, parsed.title, parsed.entries
             if entries:
                 statement = insert(FeedItem).values([{
                     "source_id": key, "external_id": entry.external_id, "title": entry.title,

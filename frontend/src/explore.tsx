@@ -4,6 +4,9 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { api, requestError } from './client'
 import type { components } from './api-schema'
 import { catalogChoices, FeedChoices, useAddSubscription, useCatalog, useDebouncedInput } from './feed-catalog'
+import { ToolbarSearch } from './toolbar-search'
+import { WorkspaceMenuButton } from './sidebar'
+import { observeControls } from './toolbar'
 import { AddFeed } from './feeds'
 
 type Site = components['schemas']['CatalogSite']
@@ -39,13 +42,13 @@ export function Explore() {
   }
 
   return <div className="workspace-section explore">
-    <header className="workspace-section-header">
-      <h1 className="workspace-title">Explore feeds</h1>
-      <label className="explore-search">
-        <Search size={17} aria-hidden="true" />
-        <input type="search" aria-label="Search feeds" maxLength={200} value={search} placeholder="Search..."
-          onChange={event => { setSearch(event.target.value); setPage(0) }} />
-      </label>
+    <header className="workspace-section-header" ref={observeControls}>
+      <div className="workspace-section-title">
+        <WorkspaceMenuButton />
+        <h1 className="workspace-title">Explore feeds</h1>
+        <ToolbarSearch label="Search feeds" value={search} maxLength={200}
+          onChange={value => { setSearch(value); setPage(0) }} />
+      </div>
       {!term && <nav className="explore-jump" aria-label="Explore sections">
         <a href="#bookmark-feeds-heading">From My Bookmarks</a>
         <a href="#publisher-feeds-heading">More From Publishers You Follow</a>

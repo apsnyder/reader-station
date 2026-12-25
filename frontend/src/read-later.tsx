@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, ArchiveRestore, ArrowLeft, ArrowUpRight, BookOpen, CheckCheck, CircleCheck, CircleDashed, CircleDot, CloudDownload, CloudOff, Download, Globe, Info, RefreshCw, X } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ArrowUpRight, CheckCheck, CircleCheck, CircleDashed, CircleDot, CloudDownload, CloudOff, Download, Info, RefreshCw } from 'lucide-react'
 import type { components } from './api-schema'
 import { api, requestError } from './client'
 import { hasOffline, keepOffline, offlineItems, rememberLibraryAssignments, rememberLibraryView, rememberRefreshedArticle, removeOffline, requestLibrary, syncOfflinePosition } from './library-offline'
+import { DialogClose, showDialog } from './dialog-close'
+import { WorkspaceMenuButton } from './sidebar'
 import { ItemTable } from './item-table'
 import { useActionFeedback } from './action-context'
 import { LibraryBookmark } from './save-actions'
@@ -16,7 +18,7 @@ import { ReaderMarkup } from './reader-markup'
 import { parseReaderMarkdown } from './reader-markdown'
 import { ReaderFormatting } from './reader-formatting'
 import { defaultReaderPreferences, useReaderPreferences } from './reader-preferences'
-import { ActiveOrganizationFilters, selectedTagIds, useOrganization } from './organization'
+import { selectedTagIds, useOrganization } from './organization'
 import { ItemInfo } from './item-info'
 import { loadTreeItems } from './folder-tree'
 import './library.css'
@@ -56,7 +58,7 @@ export function AddReadLater({ close }: { close: () => void }) {
   useEffect(() => {
     const element = dialog.current
     const previous = document.activeElement
-    element?.showModal()
+    showDialog(element)
     return () => { element?.close(); if (previous instanceof HTMLElement) previous.focus() }
   }, [])
   function submit(event: FormEvent) {
@@ -67,7 +69,7 @@ export function AddReadLater({ close }: { close: () => void }) {
     onCancel={event => { event.preventDefault(); if (!add.isPending) close() }}>
     <header className="dialog-title">
       <h2 id="add-library-title">Add to Read Later</h2>
-      <button type="button" className="icon-button close-control" aria-label="Close" disabled={add.isPending} onClick={close}><X size={20} /></button>
+      <DialogClose close={close} disabled={add.isPending} />
     </header>
     <form onSubmit={submit}>
       <label>Website or document URL<input type="url" required value={url} onChange={event => setUrl(event.target.value)} /></label>
@@ -97,11 +99,6 @@ function useRecordLibraryView() {
     onSuccess: () => { void client.invalidateQueries({ queryKey: libraryKey }) },
   })
 }
-
-const collectionFilters = [
-  { param: 'collection', value: 'websites', label: 'Web Pages', Icon: Globe },
-  { param: 'collection', value: 'books', label: 'Books', Icon: BookOpen },
-]
 
 const previousAction = { unopened: 'reset', in_progress: 'start', removed: 'remove', completed: 'complete' } as const
 function LibraryStateActions({ item, reader = false, showInfo }: { item: Summary, reader?: boolean, showInfo: () => void }) {
@@ -148,7 +145,7 @@ function LibraryStateActions({ item, reader = false, showInfo }: { item: Summary
   </>
 }
 
-export function ReadLater({ timeZone }: { timeZone: string }) {
+export function ReadLater() {
   const [params] = useSearchParams()
   const folder = params.get('folder') ?? undefined
   const tags = selectedTagIds(params)
@@ -203,12 +200,11 @@ export function ReadLater({ timeZone }: { timeZone: string }) {
   const offline = list.data?.offline
 
   return <section className="read-later-list">
-    <ItemTable key={folder ?? scope ?? 'all'} kind="read-later" title={title} timeZone={timeZone}
+    <ItemTable key={folder ?? scope ?? 'all'} kind="read-later" title={title}
       organization={organization.data} folder={currentFolder} hideFolder={!!folder} overview={overview}
       items={list.data?.items ?? []} recent={recent} openOriginal={recordView} offline={offline}
       loaded={list.isSuccess} empty={offline ? 'No offline downloads here.' : empty}
       feedback={<>
-        <ActiveOrganizationFilters kind="read-later" toggles={collectionFilters} />
         {list.isPending && <p role="status">Loading saved items…</p>}
         {list.error && <p className="error" role="alert">{list.error.message}</p>}
         {organization.error && <p className="error" role="alert">{organization.error.message}</p>}
@@ -367,6 +363,7 @@ function SavedItemBar({ item, formatting, refresh }: { item?: Detail, formatting
   return <>
     <header className="saved-item-bar">
       <div className="saved-item-heading">
+        <WorkspaceMenuButton />
         <Link className="icon-button" to={{ pathname: '/read-later', search }} aria-label="Back to Read Later" title="Back to Read Later">
           <ArrowLeft size={19} aria-hidden="true" />
         </Link>

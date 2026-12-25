@@ -26,28 +26,31 @@ function favicon(site: string | null | undefined) {
   return origin ? new URL('/favicon.ico', origin).href : undefined
 }
 
-export function SiteIcon({ site, children }: { site?: string | null, children: ReactNode }) {
-  const icon = favicon(site)
-  return <ImagePreview key={icon} icon={icon} iconClass="site-icon">{children}</ImagePreview>
+type IconProps = { site?: string | null, faviconUrl?: string | null, children?: ReactNode }
+
+function iconSources(site: IconProps['site'], faviconUrl: IconProps['faviconUrl']) {
+  const icons = new Set([imageUrl(faviconUrl)?.href, favicon(site)])
+  return [...icons].filter((url): url is string => !!url)
 }
 
-export function ListImage({ thumbnail, site, children }: {
-  thumbnail?: string | null, site?: string | null, children: ReactNode,
-}) {
+export function SiteIcon({ site, faviconUrl, children }: IconProps) {
+  const icons = iconSources(site, faviconUrl)
+  return <ImagePreview key={JSON.stringify(icons)} sources={icons} className="site-icon">{children}</ImagePreview>
+}
+
+export function ListImage({ thumbnail }: { thumbnail?: string | null }) {
   const photo = articleImageUrl(thumbnail)
-  const icon = favicon(site)
-  return <ImagePreview key={JSON.stringify([photo, icon])} photo={photo} icon={icon}>{children}</ImagePreview>
+  return photo ? <ImagePreview key={photo} sources={[photo]} className="list-photo" /> : null
 }
 
-function ImagePreview({ photo, icon, iconClass = 'link-icon', children }: {
-  photo?: string, icon?: string, iconClass?: string, children: ReactNode,
+function ImagePreview({ sources, className, children }: {
+  sources: string[], className: string, children?: ReactNode,
 }) {
-  const [photoFailed, setPhotoFailed] = useState(false)
-  const [iconFailed, setIconFailed] = useState(false)
-  const showingPhoto = !!photo && !photoFailed
-  const src = showingPhoto ? photo : !iconFailed ? icon : undefined
-  return <span className={showingPhoto ? 'link-icon list-photo' : iconClass} aria-hidden="true">
+  const [failed, setFailed] = useState(0)
+  const src = sources[failed]
+  if (!src && !children) return null
+  return <span className={className} aria-hidden="true">
     {src ? <img key={src} src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-      onError={() => showingPhoto ? setPhotoFailed(true) : setIconFailed(true)} /> : children}
+      onError={() => setFailed(failed + 1)} /> : children}
   </span>
 }

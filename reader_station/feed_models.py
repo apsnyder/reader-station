@@ -20,6 +20,7 @@ class FeedSource(Base):
     requested_url: Mapped[str] = mapped_column(String(2048), unique=True)
     poll_url: Mapped[str | None] = mapped_column(String(2048))
     feed_url: Mapped[str | None] = mapped_column(String(2048))
+    favicon_url: Mapped[str | None] = mapped_column(String(2048))
     title: Mapped[str | None] = mapped_column(String(300))
     kind: Mapped[str | None] = mapped_column(String(8))
     etag: Mapped[str | None] = mapped_column(String(1024))
@@ -122,6 +123,7 @@ class FeedRead(Base):
     account: Mapped[str] = mapped_column(String(64), primary_key=True)
     item_id: Mapped[UUID] = mapped_column(ForeignKey("feed_items.id", ondelete="CASCADE"), primary_key=True)
     read_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    read_batch_id: Mapped[UUID | None]
 
 
 class CatalogFeed(Base):

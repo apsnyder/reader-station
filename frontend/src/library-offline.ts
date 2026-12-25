@@ -31,18 +31,18 @@ function write<T>(cache: Cache, path: string, value: T) {
   return cache.put(path, Response.json(value))
 }
 
-export function registerOfflineReader() {
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    void navigator.serviceWorker.register('/reader-offline.js').catch(() => undefined)
-  }
-}
-
 export async function clearOfflineLibrary() {
   if ('caches' in window) await caches.delete(privateCache).catch(() => undefined)
 }
 
-export async function loadReaderViewer(): Promise<Viewer | null> {
+export async function rememberViewer(viewer: Viewer) {
+  const cache = await openCache()
+  if (cache) await write(cache, viewerPath, viewer).catch(() => undefined)
+}
+
+export async function loadReaderViewer(importDisplay: (viewer: Viewer) => Promise<void>, setOffline: (offline: boolean) => void): Promise<Viewer | null> {
   const response = await fetch(viewerPath).catch(() => undefined)
+  setOffline(!response)
   if (!response) {
     const viewer = await cached<Viewer>(viewerPath)
     if (viewer) return viewer
@@ -56,8 +56,8 @@ export async function loadReaderViewer(): Promise<Viewer | null> {
   const viewer: Viewer = await response.json()
   const previous = await cached<Viewer>(viewerPath)
   if (previous && previous.account_scope !== viewer.account_scope) await clearOfflineLibrary()
-  const cache = await openCache()
-  if (cache) await write(cache, viewerPath, viewer).catch(() => undefined)
+  await importDisplay(viewer)
+  await rememberViewer(viewer)
   return viewer
 }
 
@@ -145,17 +145,33 @@ async function checkedFetch(path: string) {
   return response
 }
 
+async function prepareReader(worker: ServiceWorker, format: 'pdf' | 'epub') {
+  const channel = new MessageChannel()
+  const ready = await new Promise<boolean>(resolve => {
+    const timer = window.setTimeout(() => resolve(false), 90000)
+    channel.port1.onmessage = event => {
+      window.clearTimeout(timer)
+      resolve(event.data === true)
+    }
+    worker.postMessage({ type: 'prepare-reader', format }, [channel.port2])
+  }).finally(() => channel.port1.close())
+  if (!ready) throw new Error('Could not download the offline reader. Check your connection and try again.')
+}
+
 export async function keepOffline(item: Detail) {
   if (!('serviceWorker' in navigator) || !await navigator.serviceWorker.getRegistration()) {
     throw new Error('Offline reading requires the built app and a browser that supports offline storage.')
   }
-  await navigator.serviceWorker.ready
+  const registration = await navigator.serviceWorker.ready
   const cache = await openCache()
   if (!cache) throw new Error('Offline storage is unavailable.')
   const path = itemPath(item.id)
   const fresh = await checkedFetch(path)
   const detail: Detail = await fresh.clone().json()
   if (detail.kind !== 'article') {
+    if (!registration.active) throw new Error('The offline reader is still starting. Please try again.')
+    await prepareReader(registration.active, detail.kind)
+    if (registration.waiting) await prepareReader(registration.waiting, detail.kind)
     const [file, bookmarks] = await Promise.all([checkedFetch(`${path}/file`), checkedFetch(`${path}/bookmarks`)])
     await cache.put(`${path}/file`, file)
     await cache.put(`${path}/bookmarks`, bookmarks)

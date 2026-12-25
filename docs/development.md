@@ -31,7 +31,7 @@ In another terminal run `npm --prefix frontend run dev -- --host 127.0.0.1`. Ope
 
 ```sh
 uv run pytest -q
-node --test safari-extension/*.test.cjs
+node --test safari-extension/*.test.cjs tests/offline-worker.test.cjs
 sh tests/helm.sh
 docker build -t reader-station:local .
 ```

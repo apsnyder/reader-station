@@ -28,6 +28,7 @@ from .feed_jobs import enqueue_document_removal, enqueue_library, enqueue_librar
 from .feed_models import BodyFormat, FeedItem, FeedSource, PublisherArticle
 from .feeds import read_feed_article, visible_article
 from .guardrails import MIB, require_blob_capacity, require_library_capacity, spend_budget, spool_upload
+from .library_identity import feed_save_key, identity
 from .library_models import DocumentBookmark, DocumentObject, LibraryItem, LibraryPosition, ReadingState, RecentLibraryView
 from .organization import (Assignment, ItemMove, ItemNotes, assign_item, folder_order, item_tags, lock_organization,
                            organization_filters, reorder_item)
@@ -152,10 +153,6 @@ class SavedPageBookmark(PageBookmark):
     key: str
 
 
-def identity(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
-
-
 def article_link(item_id: UUID) -> str:
     return f"{settings().public_url.rstrip('/')}/feeds?article={item_id}"
 
@@ -168,15 +165,6 @@ def linked_article(url: str) -> UUID | None:
     except ValueError:
         return None
     return item_id if url == article_link(item_id) else None
-
-
-def feed_save_key(item_id: UUID, original_url: str | None, virtual: bool) -> tuple[str, bool]:
-    if original_url and not virtual:
-        try:
-            return identity(str(feed_url(original_url))), True
-        except FeedError:
-            pass
-    return identity(f"feed:{item_id}"), False
 
 
 def bookmark_rows(db: Session, account: str, bookmarks: list[BookmarkView]) -> list[BookmarkRow]:

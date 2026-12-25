@@ -1,8 +1,10 @@
 import asyncio
+from html.parser import HTMLParser
 
 import httpx
 
-from .feed_fetch import Discovery, DownloadTooLarge, FeedError, OriginBusy, PublisherHTTPError, download, feed_url, parse
+from .feed_fetch import (Discovery, DownloadTooLarge, FeedError, OriginBusy, PublisherHTTPError,
+                         download, feed_url, image_url, parse)
 
 COMMON_FEED_PATHS = ("/feed/", "/rss", "/atom", "/feed.xml", "/rss.xml", "/atom.xml", "/index.xml", "/index.atom")
 
@@ -10,6 +12,45 @@ COMMON_FEED_PATHS = ("/feed/", "/rss", "/atom", "/feed.xml", "/rss.xml", "/atom.
 def is_html(page):
     return ("text/html" in page.headers.get("content-type", "").lower()
             or page.body.lstrip().lower().startswith((b"<!doctype html", b"<html")))
+
+
+class IconLinks(HTMLParser):
+    def __init__(self, base: httpx.URL):
+        super().__init__()
+        self.base = base
+        self.icon = None
+        self.priority = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "link":
+            return
+        fields = dict(attrs)
+        rel = (fields.get("rel") or "").lower().split()
+        if "icon" in rel:
+            priority = 3 if "32x32" in (fields.get("sizes") or "").lower().split() else 2
+        elif "apple-touch-icon" in rel:
+            priority = 1
+        else:
+            return
+        if priority > self.priority and (icon := image_url(self.base, fields.get("href"))):
+            self.icon, self.priority = icon, priority
+
+
+async def discover_favicon(url: httpx.URL, origin_lock) -> str | None:
+    # Check just the origin, never a subscription's private path or query string.
+    fallback = image_url(url, "/favicon.ico")
+    if not fallback:
+        return None
+    try:
+        async with asyncio.timeout(4):
+            page = await download(url.join("/"), None, {}, origin_lock, accept="text/html")
+        if is_html(page):
+            markup = IconLinks(page.url)
+            markup.feed(page.body[:128 * 1024].decode("utf-8", errors="replace"))
+            return markup.icon or fallback
+    except (FeedError, OriginBusy, httpx.HTTPError, httpx.InvalidURL, TimeoutError, ValueError):
+        pass
+    return fallback
 
 
 def advertised_urls(page):
@@ -36,8 +77,8 @@ async def discover_feed_urls(url: str, origin_lock, catalog_urls=()):
 
     async def add_result(result):
         if result.url not in found:
-            kind, title, _ = await asyncio.to_thread(parse, result)
-            found[result.url] = {"url": str(result.url), "title": title, "kind": kind}
+            feed = await asyncio.to_thread(parse, result)
+            found[result.url] = {"url": str(result.url), "title": feed.title, "kind": feed.kind}
 
     async def check_candidates(candidates, *, timeout=6):
         for candidate in candidates:

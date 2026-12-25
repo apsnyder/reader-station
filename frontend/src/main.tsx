@@ -1,19 +1,24 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query'
 import {
-  BookOpen, ChevronDown, Compass, Download,
-  LogIn, LogOut, Menu, Plus, RefreshCw, Settings, Shield, UserRound, X,
+  ArrowLeft, BookOpen, ChevronDown, Compass, Download,
+  LogIn, LogOut, Plus, RefreshCw, Settings, Shield, UserRound,
 } from 'lucide-react'
 import type { components } from './api-schema'
 import { api, requestError } from './client'
 import { AddFeed, Feeds } from './feeds'
-import { AddActions, AddPlacementFields, OrganizationSection,
+import { AddActions, AddPlacementFields,
   placementReady, sectionLabels, useCreateTag, type AddDestination, type AddPlacement } from './organization'
+import { ColumnDivider } from './column-divider'
+import { OrganizationSection, WorkspaceNavigation } from './sidebar'
+import { DialogClose, showDialog } from './dialog-close'
 import { Explore } from './explore'
-import { DisplaySettings, SettingsPage, useDisplaySettings } from './settings'
+import { DisplaySettings, SettingsPage } from './settings'
+import { importBrowserDisplay, useDisplaySettings, type SidebarSettings } from './display-preferences'
+import { DisplayDates } from './display-time-zones'
 import { ApplicationKeys } from './agent-access'
 import { AccountAdmin, accountAdminPath } from './account-admin'
 import { UserSettings } from './user-settings'
@@ -23,10 +28,13 @@ import { ActionFeedback } from './action-feedback'
 import { useActionFeedback } from './action-context'
 import { pendingSafariCapture, storeSafariCapture, type SafariCapture } from './safari-capture'
 import { AddReadLater, ReadLater, SavedItem } from './read-later'
-import { clearOfflineLibrary, loadReaderViewer, registerOfflineReader } from './library-offline'
+import { clearOfflineLibrary, loadReaderViewer } from './library-offline'
 import { ReaderStationLogo } from './reader-station-logo'
+import { AppUpdate, InstallApp, OfflinePage, standalone, useThemeColor } from './pwa'
 import './style.css'
 
+// TanStack starts online by default. A cold offline launch must see the first reconnect.
+onlineManager.setOnline(navigator.onLine)
 const queryClient = new QueryClient()
 const accessPath = '/account/access'
 type Viewer = components['schemas']['ViewerInfo']
@@ -67,11 +75,12 @@ function Account({ viewer }: { viewer: Viewer | undefined }) {
         aria-expanded={open} aria-controls="account-panel" onClick={() => setOpen(!open)}>
         <span className="avatar"><UserRound size={17} /></span><ChevronDown size={14} />
       </button>
-      {open && <div className="account-panel" id="account-panel">
+      <div hidden={!open} className="account-panel" id="account-panel">
         {viewer && <div className="account-name">{viewer.name}</div>}
         <Link className="account-action" to="/settings" onClick={() => setOpen(false)}>
           <Settings size={17} aria-hidden="true" />Settings
         </Link>
+        <InstallApp menuOpen={open} close={() => setOpen(false)} />
         {viewer &&
           <Link className="account-action" to={browserExtensionPath} onClick={() => setOpen(false)}>
             <Download size={17} aria-hidden="true" />Download Browser Extension
@@ -81,7 +90,7 @@ function Account({ viewer }: { viewer: Viewer | undefined }) {
         </Link>}
         {viewer?.mode === 'oidc' && <button className="account-action" type="button" onClick={signOut}><LogOut size={17} />Sign out</button>}
         {logoutFailed && <p className="error" role="alert">Sign-out failed. Try again.</p>}
-      </div>}
+      </div>
     </div>
   )
 }
@@ -91,8 +100,9 @@ const modes = (['feeds', 'bookmarks', 'read-later'] as const).map(id => ({
 }))
 type Mode = typeof modes[number]['id']
 
-function Sidebar({ mode, open, close, add, version }: {
+function Sidebar({ mode, open, close, add, version, sidebarSettings }: {
   mode: Mode, open: boolean, close: () => void, add: () => void, version: string,
+  sidebarSettings: SidebarSettings,
 }) {
   const refresh = useMutation({
     mutationFn: async () => {
@@ -111,9 +121,22 @@ function Sidebar({ mode, open, close, add, version }: {
       {refresh.data === 0 ? 'No feeds need refreshing yet.' : refresh.data === 1 ? 'Refresh queued for 1 feed.' : `Refresh queued for ${refresh.data} feeds.`}
     </p>}
   </>
-  return (
+  const panel = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    if (!open) return
+    const dialog = panel.current!
+    showDialog(dialog)
+    const mobile = window.matchMedia('(max-width: 680px)')
+    const dismiss = () => dialog.close()
+    mobile.addEventListener('change', dismiss)
+    return () => {
+      mobile.removeEventListener('change', dismiss)
+      dialog.close()
+    }
+  }, [open])
+  const sidebar = (
     <aside id="workspace-navigation" className={open ? 'sidebar sidebar-open' : 'sidebar'}>
-      <OrganizationSection kind={mode} close={close} refresh={refreshButton} feedback={refreshStatus} />
+      <OrganizationSection kind={mode} close={close} refresh={refreshButton} feedback={refreshStatus} sidebarSettings={sidebarSettings} />
       <div className="sidebar-footer">
         <button className="primary sidebar-add" type="button" onClick={add} aria-haspopup="dialog">
           <Plus size={16} aria-hidden="true" />{mode === 'feeds' ? 'Add Feed' : mode === 'read-later' ? 'Add to Read Later' : 'Add Bookmark'}
@@ -130,6 +153,14 @@ function Sidebar({ mode, open, close, add, version }: {
       </div>
     </aside>
   )
+  if (open) return <dialog ref={panel} className="sidebar-panel" aria-label="Workspace navigation"
+    onClose={close} onClick={event => { if (event.target === event.currentTarget) close() }}>
+    {sidebar}
+  </dialog>
+  return <>
+    {sidebar}
+    <ColumnDivider kind="sidebar" value={sidebarSettings.width} save={sidebarSettings.resize} />
+  </>
 }
 
 function BookmarkDialog({ close, onSaved, initialUrl = '', initialTitle = '' }: {
@@ -179,9 +210,7 @@ function BookmarkDialog({ close, onSaved, initialUrl = '', initialTitle = '' }: 
     }}>
       <header className="dialog-title">
         <h2 id="new-title">Add bookmark</h2>
-        <button className="icon-button close-control" type="button" aria-label="Close" onClick={close} disabled={save.isPending || creation.isPending}>
-          <X size={20} />
-        </button>
+        <DialogClose close={close} disabled={save.isPending || creation.isPending} />
       </header>
       <form onSubmit={submit}>
         <label>URL<input autoFocus type="url" value={url} required maxLength={2048}
@@ -204,7 +233,32 @@ function BookmarkDialog({ close, onSaved, initialUrl = '', initialTitle = '' }: 
 }
 
 function App() {
-  const settings = useDisplaySettings()
+  const [offline, setOffline] = useState(!navigator.onLine)
+  const [openArticle, setOpenArticle] = useState<string | null>(null)
+  const viewer = useQuery({
+    queryKey: ['viewer'],
+    queryFn: () => loadReaderViewer(importBrowserDisplay, setOffline),
+    refetchOnReconnect: 'always',
+    // Wi-Fi can stay connected through a server or network outage with no online event.
+    refetchInterval: offline && navigator.onLine ? 5000 : false,
+    networkMode: 'always',
+    retry: false,
+  })
+  const settings = useDisplaySettings(viewer.data)
+  useThemeColor(settings.theme)
+  useEffect(() => {
+    const disconnect = () => {
+      // Let readers finish a feed article that is already on screen.
+      setOpenArticle(new URLSearchParams(window.location.search).get('article'))
+      setOffline(true)
+    }
+    window.addEventListener('offline', disconnect)
+    return () => window.removeEventListener('offline', disconnect)
+  }, [])
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: ['library'],
+      predicate: query => ['tree', 'recent'].includes(String(query.queryKey[1])) })
+  }, [offline])
   const [navigation, setNavigation] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
@@ -219,7 +273,6 @@ function App() {
   const mode = currentMode ?? lastMode.current ?? settings.startPage
   const [adding, setAdding] = useState<{ mode: Mode, url?: string, title?: string } | null>(null)
   const [feedback, setFeedback] = useState<{ mode: Mode, text: string } | null>(null)
-  const display = { previewLines: Number(settings.previewLines), showImages: settings.images === 'show' }
 
   useEffect(() => {
     if (currentMode) lastMode.current = currentMode
@@ -227,14 +280,10 @@ function App() {
     setAdding(null)
     setFeedback(null)
   }, [location.pathname, currentMode])
-  const viewer = useQuery({
-    queryKey: ['viewer'],
-    queryFn: loadReaderViewer,
-    networkMode: 'always',
-    retry: false,
-  })
   const signedOut = viewer.isSuccess && viewer.data === null
-  const showWorkspaceNavigation = !!viewer.data && (!accountPage || settingsRoute)
+  const reading = location.pathname === '/feeds' && openArticle && params.get('article') === openArticle
+  const offlineOnly = offline && !location.pathname.startsWith('/read-later') && !reading
+  const showWorkspaceNavigation = !!viewer.data && !offlineOnly && (!accountPage || settingsRoute)
 
   useEffect(() => {
     if (accountPage && !viewer.isPending) {
@@ -244,7 +293,7 @@ function App() {
   }, [mainKey, accountPage, viewer.isPending])
 
   useEffect(() => {
-    if (!capture) return
+    if (!capture || offline) return
     if (!viewer.data) {
       if (signedOut) storeSafariCapture(capture)
       return
@@ -258,16 +307,17 @@ function App() {
     storeSafariCapture(null)
     setCapture(null)
     if (location.hash.startsWith('#capture=')) navigate(pathname, { replace: true })
-  }, [capture, location.hash, location.pathname, navigate, signedOut, viewer.data])
+  }, [capture, offline, location.hash, location.pathname, navigate, signedOut, viewer.data])
 
-  return <>
+  const workspaceMenu = showWorkspaceNavigation ? { open: navigation, show: () => setNavigation(true) } : null
+
+  return <DisplayDates value={settings}><ActionFeedback><WorkspaceNavigation value={workspaceMenu}>
+    <AppUpdate />
     <a className="skip" href="#main">Skip to content</a>
     <header className="topbar">
       <div className="brand-group">
-        {showWorkspaceNavigation && <button type="button" className={navigation ? "icon-button mobile-menu close-control" : "icon-button mobile-menu"} aria-label="Workspace navigation"
-          aria-controls="workspace-navigation" aria-expanded={navigation} onClick={() => setNavigation(!navigation)}>
-          {navigation ? <X size={21} /> : <Menu size={21} />}
-        </button>}
+        {standalone() && window.history.state?.idx > 0 && <button type="button" className="nav-icon-button"
+          title="Back" aria-label="Back" onClick={() => navigate(-1)}><ArrowLeft size={19} /></button>}
         <NavLink className="brand" to="/">
           <ReaderStationLogo />
         </NavLink>
@@ -281,12 +331,14 @@ function App() {
     </header>
     <div className={showWorkspaceNavigation ? 'workspace' : 'workspace workspace-full'}>
       {showWorkspaceNavigation && viewer.data && <Sidebar key={mode} mode={mode} version={viewer.data.version} open={navigation} close={() => setNavigation(false)}
-        add={() => { setFeedback(null); setAdding({ mode }) }} />}
+        sidebarSettings={settings.sidebar(mode)} add={() => { setNavigation(false); setFeedback(null); setAdding({ mode }) }} />}
       <main id="main" ref={main} data-mode={showWorkspaceNavigation ? settingsRoute ? 'settings' : mode : undefined}
         aria-label={settingsRoute ? 'Settings' : showWorkspaceNavigation ? modes.find(item => item.id === mode)?.label : undefined}
         tabIndex={-1} key={mainKey}>
         {viewer.isPending && <p role="status">Loading Reader Station…</p>}
-        {viewer.isError && <p className="error" role="alert">{viewer.error.message}</p>}
+        {offline && !viewer.isPending && (!viewer.data || (offlineOnly && location.pathname !== '/')) &&
+          <OfflinePage downloads={!!viewer.data} retry={() => void viewer.refetch()} />}
+        {!offline && viewer.isError && <p className="error" role="alert">{viewer.error.message}</p>}
         {signedOut && !settingsRoute && <section className="welcome">
           <span className="empty-icon"><BookOpen size={30} strokeWidth={1.6} /></span>
           <h1>Sign in to Reader Station</h1>
@@ -300,12 +352,12 @@ function App() {
             <Route path="*" element={<Navigate to="/settings" replace />} />
           </Route>
         </Routes>}
-        {viewer.data && <Routes>
-          <Route path="/bookmarks" element={<Bookmarks timeZone={settings.timeZone} />} />
+        {viewer.data && offlineOnly && location.pathname === '/' && <Navigate replace to="/read-later" />}
+        {viewer.data && !offlineOnly && <Routes>
+          <Route path="/bookmarks" element={<Bookmarks />} />
           <Route path="/feeds/explore" element={<Explore />} />
-          <Route path="/feeds" element={<Feeds display={{ ...display, timeZone: settings.timeZone, formatDate: settings.formatDate,
-            markAsRead: settings.markAsRead }} readerLayout={settings.readerLayout} />} />
-          <Route path="/read-later" element={<ReadLater timeZone={settings.timeZone} />} />
+          <Route path="/feeds" element={<Feeds display={settings} />} />
+          <Route path="/read-later" element={<ReadLater />} />
           <Route path="/read-later/:id" element={<SavedItem />} />
           <Route path="/settings" element={<SettingsPage />}>
             <Route index element={<DisplaySettings settings={settings} />} />
@@ -338,13 +390,11 @@ function App() {
       setParams(next)
     }} />}
     {adding?.mode === 'read-later' && <AddReadLater close={() => setAdding(null)} />}
-  </>
+  </WorkspaceNavigation></ActionFeedback></DisplayDates>
 }
-
-registerOfflineReader()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><QueryClientProvider client={queryClient}>
-    <BrowserRouter><ActionFeedback><App /></ActionFeedback></BrowserRouter>
+    <BrowserRouter><App /></BrowserRouter>
   </QueryClientProvider></StrictMode>,
 )

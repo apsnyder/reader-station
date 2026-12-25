@@ -15,7 +15,7 @@ async def allow_origin(_host):
 
 def test_atom_preserves_identity_links_and_text():
     xml = b"""<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.com/">
-      <title>Test Atom</title>
+      <title>Test Atom</title><icon>/app-icon.png</icon>
       <entry><id>urn:test:one</id><title>First</title><link href="article?part=1&amp;part=2"/>
       <updated>2026-01-02T01:02:03Z</updated><summary>Short</summary>
       <content type="html">&lt;p&gt;Full article.&lt;/p&gt;&lt;script&gt;hidden()&lt;/script&gt;</content>
@@ -24,8 +24,10 @@ def test_atom_preserves_identity_links_and_text():
       <entry><id>urn:test:other</id><title>First</title><link href="javascript:bad()"/></entry>
     </feed>"""
     downloaded = feed_fetch.Download(httpx.URL("https://example.com/feed"), 200, httpx.Headers(), xml)
-    kind, title, entries = feed_fetch.parse(downloaded)
-    assert (kind, title) == ("atom", "Test Atom")
+    feed = feed_fetch.parse(downloaded)
+    assert (feed.kind, feed.title) == ("atom", "Test Atom")
+    assert feed.icon == "https://example.com/app-icon.png"
+    entries = feed.entries
     assert len(entries) == 2
     assert entries[0].url == "https://example.com/article?part=1&part=2"
     assert entries[0].body == "Full article."
@@ -53,7 +55,7 @@ def test_image_metadata_is_normalized_without_fetching(entry, expected):
         <channel><title>Example</title><item><guid>sample</guid><title>Article</title>{entry}</item></channel>
         </rss>""".encode()
     downloaded = feed_fetch.Download(httpx.URL("https://example.com/feed"), 200, httpx.Headers(), xml)
-    parsed = feed_fetch.parse(downloaded)[2][0]
+    parsed = feed_fetch.parse(downloaded).entries[0]
     assert parsed.thumbnail_url == expected
     assert parsed.images == ([{"url": expected, "alt": "", "after_paragraph": 0}] if expected else [])
 
@@ -75,7 +77,7 @@ def test_inline_rss_images_keep_their_order_and_supply_the_thumbnail():
       ]]></content:encoded>
       </item></channel></rss>"""
     downloaded = feed_fetch.Download(httpx.URL("https://example.com/feed"), 200, httpx.Headers(), xml)
-    entry = feed_fetch.parse(downloaded)[2][0]
+    entry = feed_fetch.parse(downloaded).entries[0]
     assert entry.thumbnail_url == "https://example.com/images/first.jpg"
     assert entry.images == [
         {"url": entry.thumbnail_url, "alt": "First & only", "after_paragraph": 1},

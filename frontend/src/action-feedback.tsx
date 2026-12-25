@@ -62,7 +62,7 @@ function ActionNotice({ notice, dismiss }: { notice: Notice, dismiss: () => void
       if (notice.addedItem && location.pathname === '/read-later/' + notice.addedItem.id) {
         navigate('/read-later', { replace: true })
       }
-      for (const key of ['bookmarks', 'library', 'article-saves', 'feed-recommendations', 'account-totals']) {
+      for (const key of ['bookmarks', 'library', 'article-saves', 'feed-page', 'feed-recommendations', 'account-totals']) {
         void client.invalidateQueries({ queryKey: [key] })
       }
       dismiss()
@@ -100,7 +100,7 @@ function ActionNotice({ notice, dismiss }: { notice: Notice, dismiss: () => void
       {dialog === 'edit' && notice.addedItem && createPortal(<ItemInfo kind="read-later" id={notice.addedItem.id}
         close={() => setDialog(undefined)} saved={dismiss} />, document.body)}
       {notice.undo && <button type="button" disabled={undo.isPending} onClick={() => undo.mutate()}>Undo</button>}
-      <button type="button" aria-label="Dismiss notification" onClick={dismiss}><X size={16} /></button>
+      <button type="button" className="close-control" aria-label="Dismiss notification" onClick={dismiss}><X size={16} /></button>
       {undo.error && <span role="alert">{undo.error.message}</span>}
     </div>, host)
 }

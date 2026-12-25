@@ -117,3 +117,29 @@ def test_discovery_queues_one_worker_and_reports_existing_subscription(account_c
         source.feed_url = url
     assert client.post(path, json=query).json()["feeds"][0]["subscription_id"] == subscription["id"]
     assert client.post("/api/subscriptions", json={"url": url}).status_code == 200
+
+
+def test_favicon_discovery_uses_only_origin_and_prefers_small_https_icons(monkeypatch):
+    async def homepage(url, cached, validators, lock, **kwargs):
+        assert str(url) == "https://example.com/"
+        assert not cached and not validators
+        markup = b"""<link rel="apple-touch-icon" href="/large.png">
+          <link rel="icon" href="https://127.0.0.1/private" sizes="32x32">
+          <link rel="icon" href="http://example.com/insecure.png" sizes="32x32">
+          <link rel="icon" href="/alternate.png" sizes="192x192">
+          <link rel="shortcut icon" href="/small.png" sizes="32x32">"""
+        return Download(httpx.URL("https://www.example.com/"), 200, httpx.Headers({"content-type": "text/html"}), markup)
+
+    monkeypatch.setattr(feed_discovery, "download", homepage)
+    url = httpx.URL("https://example.com/subscription/feed.xml?key=sample")
+    assert asyncio.run(feed_discovery.discover_favicon(url, origin_lock)) == "https://www.example.com/small.png"
+
+
+def test_missing_favicon_is_optional(monkeypatch):
+    async def unavailable(*args, **kwargs):
+        raise PublisherHTTPError(403)
+
+    monkeypatch.setattr(feed_discovery, "download", unavailable)
+    url = httpx.URL("https://example.com/feed.xml")
+    assert asyncio.run(feed_discovery.discover_favicon(url, origin_lock)) == "https://example.com/favicon.ico"
+    assert asyncio.run(feed_discovery.discover_favicon(httpx.URL("http://example.com/feed"), origin_lock)) is None

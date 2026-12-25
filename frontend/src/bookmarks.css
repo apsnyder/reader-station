@@ -1,20 +1,28 @@
 .nav-section a.sidebar-unfiled { font-size: 13px; margin-bottom: var(--sidebar-gap); }
-.bookmarks-overview { container: bookmarks / inline-size; }
-.bookmarks-overview > :is(p, .organization-filters) { margin: 10px var(--workspace-gutter); }
+.bookmarks-overview {
+  container: bookmarks / inline-size; isolation: isolate;
+  --headings-top: calc(var(--header-height) + var(--controls-height, 0px));
+}
+.bookmarks-overview > p { margin: 10px var(--workspace-gutter); }
 .bookmark-sort { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px; }
 .bookmark-sort .bookmark-direction { width: 38px; height: 38px; padding: 0; }
 .bookmark-table {
+  --columns-height: 37px;
   width: 100%; table-layout: fixed; border-spacing: 0; font-size: 13px; text-align: start;
 }
+.bookmark-table thead { position: sticky; top: var(--headings-top); z-index: 2; }
+.bookmarks-overview :is(tbody, .folder-tree-list) :is(a, button) {
+  scroll-margin-top: calc(var(--headings-top) + var(--columns-height, 0px) + 6px);
+}
 .bookmark-table th {
-  height: 37px; text-align: start; font-size: 12px; font-weight: 620; color: var(--muted); background: var(--canvas);
+  height: var(--columns-height); text-align: start; font-size: 12px; font-weight: 620; color: var(--muted); background: var(--canvas);
 }
 .bookmark-table th, .bookmark-table td { padding-inline: 8px; border-bottom: 1px solid var(--line); }
 .bookmark-table :is(th, td):first-child { padding-inline-start: var(--workspace-gutter); }
 .bookmark-table :is(th, td):last-child { padding-inline-end: var(--workspace-gutter); }
 .bookmark-table th:nth-child(1) { width: 27%; }
 .bookmark-table th:nth-child(2) { width: 22%; }
-.bookmark-table th:nth-child(3) { width: 117px; }
+.bookmark-table th[data-field="added"] { width: 164px; }
 .bookmark-table th[data-field="folder"] { width: 15%; }
 .bookmark-table[data-unfiled="true"] th[data-field="name"] { width: 33%; }
 .bookmark-table[data-unfiled="true"] th[data-field="url"] { width: 28%; }
@@ -33,8 +41,8 @@
   display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bookmark-name strong { font-size: 14px; font-weight: 620; }
-.bookmark-url, .bookmark-date { color: var(--muted); }
-.bookmark-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bookmark-url { color: var(--muted); }
+.bookmark-date .list-date { display: block; text-wrap: balance; }
 .bookmark-tags ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .bookmark-tags li {
   max-width: 100%; font-size: 12px; line-height: 1.5; border-radius: 5px;
@@ -58,11 +66,11 @@
 @container bookmarks (max-width: 900px) {
   .bookmark-table th:nth-child(1) { width: 26%; }
   .bookmark-table th:nth-child(2) { width: 19%; }
-  .bookmark-table th:nth-child(3) { width: 106px; }
   .bookmark-table th, .bookmark-table td { padding-inline: 5px; }
   .bookmark-table { font-size: 12px; }
 }
 @container bookmarks (max-width: 730px) {
+  .bookmark-table { --columns-height: 0px; }
   .bookmark-table, .bookmark-table tbody { display: block; }
   .bookmark-table thead { display: none; }
   .bookmark-table tbody tr {
@@ -84,15 +92,18 @@
   .bookmark-table tr td:is(.bookmark-url, .bookmark-folder, .bookmark-tags) { padding-inline-start: 28px; }
   .bookmark-tags li { font-size: 11px; }
 }
-@container bookmarks (max-width: 460px) {
+@container bookmarks (max-width: 550px) {
   .bookmark-table tbody tr {
-    grid-template-areas: 'name name actions' 'url url actions' 'folder date date' 'tags tags tags';
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name name' 'url url' 'folder actions' 'date actions' 'tags tags';
   }
-  .bookmark-actions > div { gap: 0; }
   .bookmark-table[data-unfiled="true"] tbody tr {
-    grid-template-areas: 'name name actions' 'url url actions' 'tags date date';
+    grid-template-areas: 'name name' 'url url' 'date actions' 'tags tags';
   }
+  .bookmark-table tr td.bookmark-date { padding-inline-start: 28px; }
+}
+@container bookmarks (max-width: 460px) {
+  .bookmark-actions > div { gap: 0; }
 }
 .action-notice {
   position: fixed; inset-inline-start: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 10;
@@ -133,16 +144,24 @@
 .library-state-actions { display: flex; align-items: center; gap: 2px; }
 button.library-progress[aria-pressed="true"] { background: var(--tint); color: var(--accent); }
 .nav-section a[data-drop="true"] { outline: 1px dashed var(--accent); background: var(--tint); }
+.folder-tree-row > .list-date { display: none; }
 @container bookmarks (max-width: 550px) {
-  .bookmark-table[data-library="true"] tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'name name' 'url url' 'folder actions' 'date actions' 'tags tags';
-  }
-  .bookmark-table[data-library="true"][data-unfiled="true"] tbody tr {
-    grid-template-areas: 'name name' 'url url' 'date actions' 'tags tags';
-  }
-  .bookmark-table[data-library="true"] .bookmark-date { padding-inline-start: 28px; }
   .bookmark-table[data-library="true"] .bookmark-actions { --action-size: 35px; }
+  .bookmarks-overview .folder-tree-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'grip link link link' 'grip date save info' 'grip tags tags tags';
+    gap: 2px;
+  }
+  .folder-tree-row .folder-tree-grip { grid-area: grip; }
+  .bookmarks-overview .folder-tree-item { display: contents; }
+  .folder-tree-item .folder-tree-link { grid-area: link; }
+  .folder-tree-row > .list-date { display: block; grid-area: date; padding-inline-start: 29px; }
+  .folder-tree-row .bookmark-read-later { grid-area: save; }
+  .folder-tree-row .item-info-button { grid-area: info; }
+  .folder-tree-row .error { grid-column: 2 / -1; }
+  .folder-tree-row .folder-tree-item .organization-labels {
+    grid-area: tags; justify-content: flex-start; max-width: none; margin-inline-start: 29px;
+  }
 }
 
 .bookmark-sort:not(:has(button)) { grid-template-columns: 1fr; }

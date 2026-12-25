@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { Pencil, Rss } from 'lucide-react'
+import { Info, RefreshCw } from 'lucide-react'
 import { api, requestError } from './client'
 import type { components } from './api-schema'
+import { DisplayDates } from './display-time-zones'
+import { DateAdded, ItemURL } from './item-details'
+import { SiteIcon } from './list-image'
 import { OrganizeItem, OrganizationDialog } from './organization'
 
 export const subscriptionsKey = ['subscriptions']
@@ -10,8 +13,9 @@ type Subscription = components['schemas']['SubscriptionView']
 type CatalogFeed = components['schemas']['CatalogResult']
 export type FeedChoice = components['schemas']['DiscoveredFeed'] & Partial<Pick<CatalogFeed, 'description' | 'keywords'>>
 
-export function useSubscriptions() {
+export function useSubscriptions(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: subscriptionsKey,
     queryFn: async ({ signal }) => {
       const result = await api.GET('/api/subscriptions', { signal })
@@ -95,13 +99,66 @@ export function UnsubscribeDialog({ id, title, close, removed }: {
   </OrganizationDialog>
 }
 
+function articleAge(timestamp: string, now: number) {
+  const minutes = Math.floor((now - Date.parse(timestamp)) / 60_000)
+  if (minutes < 1) return 'Just now'
+  const relative = new Intl.RelativeTimeFormat('en')
+  if (minutes < 60) return relative.format(-minutes, 'minute')
+  if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), 'hour')
+  return relative.format(-Math.floor(minutes / 1440), 'day')
+}
+
+function FeedDetails({ feed }: { feed: Subscription }) {
+  const { formatDate } = useContext(DisplayDates)
+  const params = { path: { subscription_id: feed.id } }
+  const info = useQuery({
+    queryKey: ['feed-info', feed.id],
+    queryFn: async ({ signal }) => {
+      const result = await api.GET('/api/subscriptions/{subscription_id}/info', { params, signal })
+      if (!result.data) throw requestError(result.error, 'Feed details could not be loaded.')
+      return result.data
+    },
+    refetchInterval: 60_000,
+    gcTime: 0,
+  })
+  const refresh = useMutation({
+    mutationFn: async () => {
+      const result = await api.POST('/api/subscriptions/{subscription_id}/refresh', { params })
+      if (!result.response.ok) throw requestError(result.error, 'Could not request a feed refresh.')
+    },
+    onSuccess: () => void info.refetch(),
+  })
+  const data = info.data
+  return <>
+    {feed.url ? <div className="feed-info-address">
+      <ItemURL url={feed.url} label={feed.kind === 'atom' ? 'Atom URL' : feed.kind === 'rss' ? 'RSS URL' : 'Feed URL'} />
+      <button type="button" className="icon-button" title="Refresh feed" aria-label="Refresh feed"
+        disabled={refresh.isPending} onClick={() => refresh.mutate()}><RefreshCw size={16} aria-hidden="true" /></button>
+    </div> : <p>Agent-published feed</p>}
+    {info.isPending && <p role="status">Loading feed details…</p>}
+    {info.error && <p className="error" role="alert">{info.error.message}</p>}
+    {data && <dl className="saved-item-details feed-details">
+      <DateAdded value={data.created_at} />
+      <div><dt>Last updated</dt><dd>{data.last_success_at
+        ? <time dateTime={data.last_success_at}>{formatDate(data.last_success_at)}</time> : 'Never'}</dd></div>
+      <div><dt>Last article</dt><dd>{data.last_article_at
+        ? <time dateTime={data.last_article_at} title={formatDate(data.last_article_at)}>
+          {articleAge(data.last_article_at, info.dataUpdatedAt)}
+        </time> : 'No articles yet'}</dd></div>
+    </dl>}
+    {data?.error && <p className="error">Last check failed. Reader Station will retry. {data.error}</p>}
+    {refresh.isSuccess && <p role="status">Refresh queued.</p>}
+    {refresh.error && <p className="error" role="alert">{refresh.error.message}</p>}
+  </>
+}
+
 export function EditFeedDialog({ feed, close, removed }: {
   feed: Subscription, close: () => void, removed?: () => void,
 }) {
   const [confirm, setConfirm] = useState(false)
   return <>
     <OrganizeItem kind="feeds" item={feed} rename openingMode={feed.kind === 'virtual' ? undefined : feed.opening_mode}
-      close={close} saved={close} unsubscribe={() => setConfirm(true)} />
+      details={<FeedDetails feed={feed} />} close={close} saved={close} unsubscribe={() => setConfirm(true)} />
     {confirm && <UnsubscribeDialog id={feed.id} title={feed.title} close={() => setConfirm(false)} removed={() => {
       close()
       removed?.()
@@ -127,9 +184,11 @@ export function FeedChoices({ feeds, add, label, removed }: {
         const subscription = subscriptions?.find(item => item.id === resultId || item.url === feed.url)
         const id = subscriptions ? subscription?.id : resultId
         return <li key={feed.url}>
-          <Rss size={17} aria-hidden="true" />
           <div className="catalog-feed-details">
-            <strong>{feed.title}</strong>
+            <strong>
+              {subscription && <SiteIcon site={subscription.url} faviconUrl={subscription.favicon_url} />}
+              {feed.title}
+            </strong>
             <small>{feed.kind === 'atom' ? 'Atom' : 'RSS'} · {new URL(feed.url).hostname}</small>
             {feed.description && <p>{feed.description}</p>}
             {!!feed.keywords?.length && <small>{feed.keywords.join(' · ')}</small>}
@@ -139,8 +198,8 @@ export function FeedChoices({ feeds, add, label, removed }: {
               aria-label={`Subscribed to ${feed.title}`} title={`Unsubscribe from ${feed.title}`} aria-haspopup="dialog"
               onClick={() => setConfirmation({ id, title: feed.title })}>Subscribed</button>
             {subscription && <button type="button" className="secondary icon-button add-destination"
-              aria-label={`Edit feed ${subscription.title}`} title="Edit feed" aria-haspopup="dialog"
-              onClick={() => setEditing(subscription)}><Pencil size={16} aria-hidden="true" /></button>}
+              aria-label={`Feed info for ${subscription.title}`} title="Feed info" aria-haspopup="dialog"
+              onClick={() => setEditing(subscription)}><Info size={16} aria-hidden="true" /></button>}
           </div> : <button type="button" className="secondary" disabled={add.isPending}
             aria-label={`Add ${feed.title}`} onClick={() => add.mutate(feed.url)}>
             {add.isPending && add.variables === feed.url ? 'Adding…' : 'Add'}

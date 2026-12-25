@@ -2,12 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { Dispatch, FormEvent, ReactNode, SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Archive, ArchiveRestore, ArrowUp, ArrowUpRight, Bookmark, CircleDot, ChevronDown, Download, Ellipsis, Folder, FolderPlus, Hash, History, Inbox, LibraryBig, Pencil, Plus, Rss, Tags, Trash2, Upload, X, type LucideIcon } from 'lucide-react'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import { Archive, ArchiveRestore, ArrowUp, ArrowUpRight, Bookmark, Download, Ellipsis, Folder, FolderPlus, Hash, LibraryBig, Pencil, Plus, Rss, Tags, Trash2, Upload, X, type LucideIcon } from 'lucide-react'
 import { api, requestError } from './client'
 import { browserExtensionPath } from './browser-extension'
 import { ImportDialog } from './interchange'
 import { loadLibraryOrganization, rememberLibraryAssignments, rememberLibraryTitle } from './library-offline'
+import { DialogClose } from './dialog-close'
 import type { components } from './api-schema'
 
 export type Section = 'bookmarks' | 'feeds' | 'read-later'
@@ -44,7 +45,7 @@ export function useOrganization(kind: Section) {
   })
 }
 
-function folderGroups(folders: FolderRow[]) {
+export function folderGroups(folders: FolderRow[]) {
   const groups = new Map<string | null, FolderRow[]>()
   for (const folder of folders) {
     const parent = folder.parent_id ?? null
@@ -89,8 +90,7 @@ export function OrganizationDialog({ heading, headingField, close, children, clo
     }}>
     <header className="dialog-title">
       <h2 ref={title} tabIndex={-1}>{headingField ?? heading}</h2>
-      {closeButton && <button className="icon-button close-control" type="button" aria-label="Close"
-        disabled={busy} onClick={close}><X size={20} /></button>}
+      {closeButton && <DialogClose close={close} disabled={busy} />}
     </header>
     {children}
   </dialog>
@@ -461,27 +461,6 @@ function EditOrganization({ kind, target, folders, close, created }: {
   </OrganizationDialog>
 }
 
-function FolderBranch({ folder, groups, selected, link, close }: {
-  folder: FolderRow, groups: Map<string | null, FolderRow[]>, selected: string | null,
-  link: (id: string) => string, close: () => void,
-}) {
-  const [open, setOpen] = useState(true)
-  const children = groups.get(folder.id)
-  return <li>
-    <div className="organization-nav-row">
-      <Link data-item-folder={folder.id} to={link(folder.id)} title={folder.name} onClick={close} aria-current={selected === folder.id ? 'page' : undefined}>
-        <Folder size={15} aria-hidden="true" /><span>{folder.name}</span>
-      </Link>
-      {!!children?.length && <button className="nav-icon-button branch-toggle" type="button" aria-expanded={open}
-        aria-label={`${open ? 'Collapse' : 'Expand'} ${folder.name}`} onClick={() => setOpen(!open)}>
-        <ChevronDown size={14} />
-      </button>}
-    </div>
-    {open && !!children?.length && <ul className="folder-children">{children.map(child =>
-      <FolderBranch key={child.id} folder={child} groups={groups} selected={selected} link={link} close={close} />)}</ul>}
-  </li>
-}
-
 type ToolbarActionProps = { label: string, Icon: LucideIcon } &
   ({ href: string } | { onClick: () => void, disabled?: boolean })
 
@@ -577,104 +556,8 @@ export function OrganizationActions({ kind }: { kind: Section }) {
   </>
 }
 
-export function OrganizationSection({ kind, close, refresh, feedback }: {
-  kind: Section, close: () => void, refresh?: ReactNode, feedback?: ReactNode,
-}) {
-  const { data, error } = useOrganization(kind)
-  const location = useLocation()
-  const navigate = useNavigate()
-  const inSection = location.pathname === `/${kind}`
-  const current = inSection ? location.search : ''
-  const params = new URLSearchParams(current)
-  const tags = selectedTagIds(params)
-  const groups = folderGroups(data?.folders ?? [])
-  const { title: label, item: singular, all, Icon } = sectionLabels[kind]
-  const hasHistory = kind === 'feeds' || kind === 'read-later'
-  const recent = hasHistory && params.get('list') === 'recent'
-  const unfiled = kind === 'bookmarks' && params.get('list') === 'unfiled'
-  const progress = kind === 'read-later' && params.get('list') === 'in-progress'
-  const archive = kind === 'read-later' && params.get('list') === 'archive'
-  const atRoot = inSection && !recent && !unfiled && !progress && !archive && !['folder', 'tag', 'source', 'article'].some(key => params.has(key))
-
-  function filterParams() {
-    const next = new URLSearchParams(current)
-    for (const key of ['article', 'view', 'placement']) next.delete(key)
-    return next
-  }
-
-  function folderLink(id: string) {
-    const next = filterParams()
-    next.set('folder', id)
-    next.delete('source')
-    for (const key of ['list', 'articles']) next.delete(key)
-    if (kind !== 'read-later') next.delete('collection')
-    if (kind === 'read-later' && next.get('sort') === 'folder') {
-      next.delete('sort')
-      next.delete('dir')
-    }
-    if (kind === 'bookmarks') {
-      next.delete('sort')
-      next.delete('dir')
-    }
-    return `/${kind}?${next}`
-  }
-
-  function toggleTag(id: string) {
-    const next = filterParams()
-    if (archive) next.delete('list')
-    if (tags.includes(id)) next.delete('tag', id)
-    else next.append('tag', id)
-    next.delete('source')
-    if (kind === 'feeds') {
-      if (!recent) next.delete('list')
-      next.delete('articles')
-    }
-    close()
-    navigate({ pathname: `/${kind}`, search: next.toString() })
-  }
-
-  return <section className="nav-section" aria-labelledby={`${kind}-nav-title`}>
-    <header className="nav-section-heading">
-      <h2 id={`${kind}-nav-title`}>
-        <Link data-item-folder={kind === 'read-later' ? '' : undefined} className="section-title-link" to={`/${kind}`} onClick={close} title={all}
-          aria-current={atRoot ? 'page' : undefined}>
-          <Icon size={15} aria-hidden="true" /><span>{kind === 'read-later' ? label : all}</span>
-        </Link>
-      </h2>
-      {refresh && <div className="sidebar-header-actions">{refresh}</div>}
-    </header>
-    {feedback}
-    <nav className="sidebar-tree" aria-label={`${label} navigation`}>
-    {error && <p className="error sidebar-error" role="alert">{error.message}</p>}
-    {kind === 'bookmarks' && <Link data-item-folder="" className="sidebar-unfiled" to="/bookmarks?list=unfiled" onClick={close}
-      aria-current={unfiled ? 'page' : undefined}><Inbox size={15} aria-hidden="true" />Unfiled</Link>}
-    {kind === 'read-later' && <Link className="sidebar-unfiled" to="/read-later?list=in-progress" onClick={close}
-      aria-current={progress ? 'page' : undefined}><CircleDot size={15} aria-hidden="true" />In Progress</Link>}
-    {!!groups.get(null)?.length && <ul className="sidebar-folders" aria-label={`${singular} folders`}>
-      {groups.get(null)?.map(folder => <FolderBranch key={folder.id} folder={folder} groups={groups}
-        selected={params.get('folder')} link={folderLink} close={close} />)}
-    </ul>}
-    {!!data?.tags.length && <details className="sidebar-tags" open>
-      <summary><Hash size={16} aria-hidden="true" />Tags<ChevronDown size={14} aria-hidden="true" /></summary>
-      <ul>
-        {data.tags.map(tag => <li key={tag.id}>
-          <button className="tag-filter" type="button" title={tag.name}
-            aria-pressed={tags.includes(tag.id)} onClick={() => toggleTag(tag.id)}>
-            <Hash size={14} aria-hidden="true" /><span>{tag.name}</span>
-          </button>
-        </li>)}
-      </ul>
-    </details>}
-    {kind === 'read-later' && <Link className="sidebar-recent" to="/read-later?list=archive" onClick={close}
-      aria-current={archive ? 'page' : undefined}><Archive size={15} aria-hidden="true" />Archive</Link>}
-    {hasHistory && <Link className="sidebar-recent" to={`/${kind}?list=recent`} onClick={close}
-      aria-current={recent ? 'page' : undefined}><History size={15} aria-hidden="true" />Recently viewed</Link>}
-    </nav>
-  </section>
-}
-
-export function OrganizationHeading({ kind, folder, title, showFolderEdit = true }: {
-  kind: Section, folder?: FolderRow, title: string, showFolderEdit?: boolean,
+export function OrganizationHeading({ kind, folder, title, showFolderEdit = true, children }: {
+  kind: Section, folder?: FolderRow, title: string, showFolderEdit?: boolean, children?: ReactNode,
 }) {
   const { data } = useOrganization(kind)
   const [params] = useSearchParams()
@@ -689,11 +572,14 @@ export function OrganizationHeading({ kind, folder, title, showFolderEdit = true
   const destination = next.toString() ? `/${kind}?${next}` : `/${kind}`
   const upLabel = `Up to ${parent?.name ?? sectionLabels[kind].all}`
   return <>
-    {folder && <Link to={destination} className="secondary toolbar-folder-edit" aria-label={upLabel} title={upLabel}>
+    {folder && <Link to={destination} className="icon-button toolbar-up" aria-label={upLabel} title={upLabel}>
       <ArrowUp size={17} aria-hidden="true" />
     </Link>}
-    <h1 className="workspace-title" title={title}>{title}</h1>
-    {folder && showFolderEdit && <FolderEditButton key={folder.id} kind={kind} folder={folder} />}
+    <div className="toolbar-title">
+      <h1 className="workspace-title" title={title}>{title}</h1>
+      {folder && showFolderEdit && <FolderEditButton key={folder.id} kind={kind} folder={folder} />}
+      {children}
+    </div>
   </>
 }
 
@@ -702,7 +588,7 @@ export function FolderEditButton({ kind, folder }: { kind: Section, folder: Fold
   const { data } = useOrganization(kind)
   const label = `Edit folder ${folder.name}`
   return <>
-    <button type="button" className="secondary toolbar-folder-edit" aria-label={label} title={label}
+    <button type="button" className="icon-button toolbar-folder-edit" aria-label={label} title={label}
       onClick={() => setEditing(true)}><Pencil size={16} aria-hidden="true" /></button>
     {editing && data && <EditOrganization kind={kind} target={{ type: 'folder', row: folder }}
       folders={data.folders} close={() => setEditing(false)} />}

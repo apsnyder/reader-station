@@ -2,10 +2,13 @@ import { useRef, useState } from 'react'
 import type { DragEvent, ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { Folder as FolderIcon, GripVertical, Search } from 'lucide-react'
+import { Folder as FolderIcon, GripVertical } from 'lucide-react'
 import { api, requestError } from './client'
-import { FolderEditButton, itemQueryKeys, OrganizationActions, sectionLabels, useOrganization, type Section } from './organization'
+import { ActiveOrganizationFilters, FolderEditButton, itemQueryKeys, OrganizationActions, sectionLabels, useOrganization, type Section } from './organization'
 import { rememberLibraryAssignments } from './library-offline'
+import { observeControls } from './toolbar'
+import { ToolbarSearch } from './toolbar-search'
+import { WorkspaceMenuButton } from './sidebar'
 import type { components } from './api-schema'
 
 type Folder = components['schemas']['FolderView']
@@ -156,27 +159,27 @@ export function FolderTree<Item extends TreeItem>({ kind, items, parent = null, 
   }
 
   const content = organization.data ? rows(parent) : []
+  const title = kind === 'feeds' ? (filterTags ? 'Tagged feeds' : 'Subscriptions') : sectionLabels[kind].all
   const label = kind === 'feeds' ? 'Search feeds' : kind === 'bookmarks' ? 'Search bookmarks' : 'Search saved items'
-  const topLevelDropTarget = dragging && <div className="folder-tree-root" data-drop={target === null}
-    {...dropHandlers(null)}>Move to top level</div>
+  const topLevelDropTarget = dragging ? <div className="folder-tree-root" data-drop={target === null}
+    {...dropHandlers(null)}>Move to top level</div> : null
 
   return <>
-    {overview && <header className="list-toolbar">
-      <h1 className="visually-hidden">{sectionLabels[kind].all}</h1>
-      <div className="folder-tree-controls">
-        <label className="folder-tree-search">
-          <Search size={18} aria-hidden="true" />
-          <input type="search" aria-label={label} placeholder={label}
-            value={search} onChange={event => setSearch(event.target.value)} />
-        </label>
-        {topLevelDropTarget}
+    {showTree && <header className="feed-controls" ref={observeControls}>
+      <div className="list-toolbar">
+        <WorkspaceMenuButton />
+        <div className="toolbar-title">
+          {topLevelDropTarget ?? <h1 className="workspace-title">{title}</h1>}
+        </div>
+        <ToolbarSearch label={label} value={search} onChange={setSearch} />
+        {overview && !readOnly && <OrganizationActions kind={kind} />}
+        {viewSwitch}
       </div>
-      {!readOnly && <OrganizationActions kind={kind} />}
-      {viewSwitch}
+      {filterTags && <ActiveOrganizationFilters kind={kind} />}
     </header>}
     {feedback}
     <div className="folder-tree">
-      {!overview && dragging && <div className="folder-tree-floating-target">{topLevelDropTarget}</div>}
+      {!showTree && dragging && <div className="folder-tree-floating-target">{topLevelDropTarget}</div>}
       {move.error && <p className="error" role="alert">{move.error.message}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
       {organization.error && <p className="error" role="alert">{organization.error.message}</p>}

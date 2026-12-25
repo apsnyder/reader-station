@@ -17,6 +17,7 @@ COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 COPY --from=schema /openapi.json ./openapi.json
+ARG VITE_READER_PREVIEW=false
 RUN npm run api:generate && npm run build
 
 FROM node:24-bookworm-slim AS safari

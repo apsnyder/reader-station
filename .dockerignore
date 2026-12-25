@@ -10,6 +10,8 @@
 !migrations/versions/0013_feed_catalog_seed.json
 !frontend/package*.json
 !frontend/index.html
+!frontend/public/**
+!frontend/preview/assets/pwa/*.png
 !frontend/vite.config.ts
 !frontend/tsconfig.json
 !frontend/offline-worker.js

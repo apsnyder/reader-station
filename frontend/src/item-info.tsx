@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpRight } from 'lucide-react'
 import type { components } from './api-schema'
 import { api, requestError } from './client'
-import { savedTimeZone } from './display-time-zones'
+import { DateAdded, ItemURL } from './item-details'
 import { formatBytes } from './format-bytes'
 import { useLibraryState } from './library-state'
 import { hasOffline } from './library-offline'
@@ -16,23 +15,6 @@ function downloadStatus(item: EditView, downloaded: boolean) {
   if (item.status === 'pending') return 'Fetching copy…'
   if (item.status === 'unavailable') return 'Original site only'
   return 'Not downloaded'
-}
-
-function ItemURL({ url }: { url: string }) {
-  return <div className="saved-item-url">
-    <span>URL</span>
-    <a href={url} title={url} target="_blank" rel="noopener noreferrer">
-      <span>{url}</span><ArrowUpRight size={14} aria-hidden="true" />
-    </a>
-  </div>
-}
-
-function DateAdded({ value }: { value: string }) {
-  const zone = savedTimeZone()
-  const date = new Date(value).toLocaleDateString(undefined, {
-    dateStyle: 'medium', timeZone: zone === 'auto' ? undefined : zone,
-  })
-  return <div><dt>Date added</dt><dd><time dateTime={value}>{date}</time></dd></div>
 }
 
 function SavedItemDetails({ item, downloaded }: { item: EditView, downloaded: boolean }) {

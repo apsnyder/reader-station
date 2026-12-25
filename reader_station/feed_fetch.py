@@ -289,7 +289,15 @@ def attached_image(base: httpx.URL, item: feedparser.FeedParserDict) -> str | No
     return next((url for value in candidates if (url := image_url(base, value))), None)
 
 
-def parse(downloaded: Download) -> tuple[str, str, list[Entry]]:
+@dataclass
+class ParsedFeed:
+    kind: str
+    title: str
+    entries: list[Entry]
+    icon: str | None
+
+
+def parse(downloaded: Download) -> ParsedFeed:
     try:
         root = fromstring(downloaded.body, forbid_dtd=True, forbid_entities=True, forbid_external=True)
     except (ParseError, DefusedXmlException, ValueError):
@@ -331,7 +339,12 @@ def parse(downloaded: Download) -> tuple[str, str, list[Entry]]:
         entries.setdefault(key, Entry(key, title or "Untitled article", plain(item.get("author", ""), 300),
                                       url, body, published_at, images[0]["url"] if images else None, images))
     title = plain(parsed.feed.get("title", ""), 300, parsed.feed.get("title_detail", {}).get("type") != "text/plain")
-    return kind, title or downloaded.url.host, list(entries.values())
+    icon = parsed.feed.get("icon")
+    image = parsed.feed.get("image")
+    if not icon and isinstance(image, dict) and image.get("width") and image["width"] == image.get("height"):
+        icon = image.get("href")
+    icon = image_url(downloaded.url, icon) if isinstance(icon, str) else None
+    return ParsedFeed(kind, title or downloaded.url.host, list(entries.values()), icon)
 
 
 async def fetch(requested_url: str, poll_url: str | None, cached_url: str | None, validators: dict[str, str], origin_lock):

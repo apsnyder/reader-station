@@ -1,6 +1,11 @@
+import previewIcon from './signal-book-preview.svg'
+
+const preview = import.meta.env.VITE_READER_PREVIEW === 'true'
+
 // Inline the wordmark so its gradients inherit the header's color scheme.
 export function ReaderStationLogo() {
-  return <svg viewBox="0 0 745.28 128" width="210" height="36" role="img" aria-label="Reader Station">
+  return <svg viewBox={preview ? '0 0 908 128' : '0 0 745.28 128'} width={preview ? 255 : 210} height="36"
+    role="img" aria-label={preview ? 'Reader Station (dev)' : 'Reader Station'}>
     <defs>
       <linearGradient id="wordmark-ink" x1="0" y1="0" x2="0" y2="1">
         <stop stopColor="var(--text)" style={{ stopColor: 'light-dark(#344c40, #f0f2f0)' }} />
@@ -11,13 +16,22 @@ export function ReaderStationLogo() {
         <stop offset="1" stopColor="var(--error)" style={{ stopColor: 'light-dark(#b91642, #f83e70)' }} />
       </linearGradient>
     </defs>
-    <rect width="128" height="128" rx="28" fill="#141d24"/>
-    <g fill="#7bf1ca">
-      <path d="M31 34Q31 31 34 31C42 32 49 36 54 42V87Q45 79 31 77Z"/>
-      <path d="M97 34Q97 31 94 31C86 32 79 36 74 42V87Q83 79 97 77Z"/>
-    </g>
-    <path d="M20 47V88Q39 88 52 98M108 47V88Q89 88 76 98" stroke="#7bf1ca" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
-    <g fill="#f5537b"><circle cx="64" cy="27" r="6.5"/><rect x="59" y="41" width="10" height="65" rx="5"/></g>
+    {preview ? <>
+      <image href={previewIcon} width="128" height="128" />
+      <g className="dev-badge">
+        <title>Development preview</title>
+        <rect x="767" y="25" width="141" height="78" rx="18" fill="#ffa449" />
+        <text x="838" y="80" textAnchor="middle" fill="#141d24" fontSize="44" fontWeight="800" letterSpacing="2">DEV</text>
+      </g>
+    </> : <>
+      <rect width="128" height="128" rx="28" fill="#141d24"/>
+      <g fill="#7bf1ca">
+        <path d="M31 34Q31 31 34 31C42 32 49 36 54 42V87Q45 79 31 77Z"/>
+        <path d="M97 34Q97 31 94 31C86 32 79 36 74 42V87Q83 79 97 77Z"/>
+      </g>
+      <path d="M20 47V88Q39 88 52 98M108 47V88Q89 88 76 98" stroke="#7bf1ca" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill="none"/>
+      <g fill="#f5537b"><circle cx="64" cy="27" r="6.5"/><rect x="59" y="41" width="10" height="65" rx="5"/></g>
+    </>}
     {/* Inter 650, -0.022em tracking. Outlined for consistent rendering. */}
     <g transform="translate(153 95.57) scale(0.0428406)">
       <g fill="url(#wordmark-ink)">

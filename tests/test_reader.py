@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -55,6 +56,7 @@ def test_recent_views_are_bounded_distinct_and_independent_of_read_state(account
         client.put(path + "/viewed").raise_for_status()
     assert recent() == [ids[0], *ids[::-1][:9]]
     assert recent(unread=True) == ids[::-1][:9]
+    assert client.get("/api/feed-items?recent=true").json()["unread_count"] == 9
     client.put(path + "/read", json={"read": False}).raise_for_status()
     assert recent(unread=True) == recent()
     client.post("/api/subscriptions", headers=other, json={"url": subscription["url"]}).raise_for_status()
@@ -204,3 +206,90 @@ def test_browser_session_mode_is_per_feed_and_keeps_previous_choices(account_cli
     }).raise_for_status().json()
     assert imported["duplicates"] == 1
     assert client.get("/api/subscriptions").json()[0]["opening_mode"] == "browser"
+
+
+def test_display_profiles_sync_by_account_and_device(account_client):
+    client = account_client
+    desktop = "/api/reader/display/desktop"
+    mobile = "/api/reader/display/mobile"
+    other = {"x-test-account": uuid4().hex}
+    initial = {"theme": "dark", "density": "compact", "start_page": "feeds", "reader_layout": "column",
+               "feed_list_percent": 42, "preview_lines": 0, "show_images": True, "show_unread_counts": False,
+               "time_zone": "America/New_York",
+               "hour_format": "24", "mark_as_read": "scroll"}
+    assert client.get("/api/viewer").raise_for_status().json()["display"] == {}
+    assert client.patch(desktop + "?initialize=true", json=initial).raise_for_status().json() == initial
+    # A second browser upgrading with old local choices cannot replace the saved profile.
+    assert client.patch(desktop + "?initialize=true", json={"theme": "light"}).json() == initial
+    updated = {**initial, "show_images": False}
+    for _ in range(2):
+        assert client.patch(desktop, json={"show_images": False}).raise_for_status().json() == updated
+    phone = {"theme": "light", "start_page": "read-later", "time_zone": "auto", "show_unread_counts": True,
+             "reader_layout": "popup", "feed_list_percent": 32}
+    assert client.patch(mobile, json=phone).raise_for_status().json() == phone
+    assert client.get("/api/viewer", headers=other).json()["display"] == {}
+    client.patch(mobile, headers=other, json={"theme": "dark"}).raise_for_status()
+    assert client.get("/api/viewer").json()["display"] == {"desktop": updated, "mobile": phone}
+    assert client.patch("/api/reader/display/tablet", json={}).status_code == 422
+    for change in ({"theme": "sepia"}, {"density": None}, {"preview_lines": 6}, {"show_images": "yes"},
+                   {"feed_list_percent": 31}, {"feed_list_percent": 53}, {"feed_list_percent": 43.5},
+                   {"show_unread_counts": "no"}, {"time_zone": "Unknown/City"}, {"start_page": "/other"},
+                   {"account": other["x-test-account"]}):
+        assert client.patch(desktop, json=change).status_code == 422
+
+
+def test_sidebar_widths_are_independent_and_resettable(account_client):
+    client = account_client
+    desktop = "/api/reader/display/desktop"
+    widths = {"feeds_sidebar_width": 200, "bookmarks_sidebar_width": 310, "read_later_sidebar_width": 400}
+    for key, width in widths.items():
+        client.patch(desktop, json={key: width}).raise_for_status()
+        for invalid in (199, 401, 250.5, "300"):
+            assert client.patch(desktop, json={key: invalid}).status_code == 422
+    mobile = {"feeds_sidebar_width": 275}
+    client.patch("/api/reader/display/mobile", json=mobile).raise_for_status()
+    assert client.get("/api/viewer").json()["display"] == {"desktop": widths, "mobile": mobile}
+    assert client.get("/api/viewer", headers={"x-test-account": uuid4().hex}).json()["display"] == {}
+    reset = {"bookmarks_sidebar_width": None}
+    assert client.patch(desktop, json=reset).raise_for_status().json() == {**widths, **reset}
+
+
+@pytest.mark.parametrize(("kind", "key"), [
+    ("feeds", "expanded_feed_folders"),
+    ("bookmarks", "collapsed_bookmark_folders"),
+    ("read-later", "collapsed_read_later_folders"),
+])
+def test_sidebar_folders_are_scoped_to_account_section_and_profile(account_client, kind, key):
+    client = account_client
+    other = {"x-test-account": uuid4().hex}
+    folders = f"/api/organization/{kind}/folders"
+    parent = client.post(folders, json={"name": "Science"}).raise_for_status().json()["id"]
+    child = client.post(folders, json={"name": "Space", "parent_id": parent}).raise_for_status().json()["id"]
+    foreign = client.post(folders, headers=other, json={"name": "News"}).raise_for_status().json()["id"]
+    other_kind = "bookmarks" if kind == "feeds" else "feeds"
+    wrong_section = client.post(f"/api/organization/{other_kind}/folders", json={"name": "Work"}).raise_for_status().json()["id"]
+    desktop = "/api/reader/display/desktop"
+    client.patch(desktop, json={"theme": "dark"}).raise_for_status()
+    changes = {key: [parent, child, parent, foreign, wrong_section, str(uuid4())]}
+    expected = {"theme": "dark", key: [parent, child]}
+    for _ in range(2):
+        assert client.patch(desktop, json=changes).raise_for_status().json() == expected
+    mobile = {key: [parent]}
+    client.patch("/api/reader/display/mobile", json=mobile).raise_for_status()
+    assert client.get("/api/viewer").json()["display"] == {"desktop": expected, "mobile": mobile}
+    assert client.get("/api/viewer", headers=other).json()["display"] == {}
+    assert client.patch(desktop, json={key: ["invalid"]}).status_code == 422
+    client.patch(desktop, json={key: []}).raise_for_status()
+    assert client.get("/api/viewer").json()["display"]["desktop"] == {"theme": "dark", key: []}
+
+
+def test_reader_appearance_is_independent_of_display_and_device(account_client):
+    client = account_client
+    path = "/api/reader/preferences"
+    client.patch(path, json={"font_size": 26}).raise_for_status()
+    client.patch("/api/reader/display/mobile", json={"theme": "dark"}).raise_for_status()
+    mobile = path + "?device=mobile"
+    client.patch(mobile, json={"theme": "sepia"}).raise_for_status()
+    assert client.get(mobile).json() == {"theme": "sepia", "font_size": 18}
+    assert client.get(path + "?device=desktop").json() == {"theme": None, "font_size": 26}
+    assert client.get("/api/viewer").json()["display"]["mobile"] == {"theme": "dark"}

@@ -1,3 +1,11 @@
+import { createContext } from 'react'
+
+export const DisplayDates = createContext({
+  timeZone: 'auto',
+  listHourFormat: '24' as '12' | '24',
+  formatDate: (timestamp: string) => new Date(timestamp).toLocaleString(),
+})
+
 // One representative region per common standard offset, with the UK as a seasonal option alongside UTC.
 export const displayTimeZones = [
   ['UTC', 'UTC'],
@@ -36,8 +44,7 @@ export const displayTimeZones = [
   ['Pacific/Kiritimati', 'Line Islands'],
 ] as const
 
-export function savedTimeZone() {
-  const zone = localStorage.getItem('reader-station.time-zone')
+export function validTimeZone(zone?: string) {
   if (!zone || zone === 'auto') return 'auto'
   try {
     new Intl.DateTimeFormat(undefined, { timeZone: zone })

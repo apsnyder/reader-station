@@ -1,14 +1,14 @@
 import asyncio
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import and_, delete, func, or_, select, text, tuple_
+from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
+from sqlalchemy import and_, delete, func, literal, or_, select, text, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -20,9 +20,12 @@ from .feed_fetch import FeedError, feed_url, public_ip
 from .feed_images import article_image_path, feed_image_ids, open_feed_image
 from .feed_jobs import FEED_SNAPSHOT_LOCK, enqueue, enqueue_discovery, enqueue_document_removal, enqueue_extraction
 from .feed_models import BodyFormat, CatalogFeed, FeedDiscovery, FeedImage, FeedItem, FeedRead, FeedSource, OpeningMode, PublisherArticle, RecentFeedView, Subscription
+from .library_identity import feed_save_key
+from .library_models import LibraryItem
 from .publisher import ReaderNode
 from .guardrails import account_lock, effective_feed_limit, spend_budget
 from .organization import Assignment, add_organization, item_tags, lock_organization, organization_filters, set_subscription_opening
+from .organization_models import Folder
 from .recent_views import record_recent_view
 
 router = APIRouter(prefix="/api")
@@ -54,6 +57,7 @@ class OrganizedSubscriptionInput(SubscriptionInput):
 
 class SubscriptionView(BaseModel):
     id: UUID
+    favicon_url: str | None = None
     url: str | None
     title: str
     kind: Literal["rss", "atom", "virtual"] | None
@@ -106,10 +110,32 @@ class FeedPage(BaseModel):
     items: list[FeedItemView]
     snapshot: datetime
     next_cursor: UUID | None
+    unread_count: int | None
+
+
+class TimelinePage(FeedPage):
+    library_ids: dict[UUID, UUID]
+
+
+class SidebarUnreadCounts(BaseModel):
+    subscriptions: dict[UUID, int]
+    folders: dict[UUID, int]
+
+
+class SubscriptionInfo(BaseModel):
+    created_at: datetime
+    last_success_at: datetime | None
+    last_article_at: datetime | None
+    error: str | None
 
 
 class ReadInput(BaseModel):
     read: bool
+
+
+class ReadBatch(BaseModel):
+    batch_id: UUID
+    count: int
 
 
 class OpeningInput(BaseModel):
@@ -185,7 +211,7 @@ def refresh_subscriptions(viewer=Depends(viewer_session), db: Session = Depends(
 
 def subscription_view(subscription: Subscription, source: FeedSource, tags: list[UUID]) -> SubscriptionView:
     return SubscriptionView(
-        id=subscription.id, url=None if source.is_virtual else source.requested_url,
+        id=subscription.id, url=None if source.is_virtual else source.requested_url, favicon_url=source.favicon_url,
         title=subscription.title_override or source.title or feed_url(source.requested_url).host,
         kind=source.kind, error=source.error, last_success_at=source.last_success_at, next_poll_at=source.next_poll_at,
         folder_id=subscription.folder_id, tag_ids=tags, open_original=subscription.open_original,
@@ -262,6 +288,33 @@ def list_subscriptions(db: Session, account: str, folder_id: UUID | None = None,
 def subscriptions(folder_id: UUID | None = None, tag_id: list[UUID] | None = Query(None),
                   viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> list[SubscriptionView]:
     return list_subscriptions(db, viewer[0], folder_id, tag_id)
+
+
+@router.get("/subscriptions/unread-counts")
+def sidebar_unread_counts(viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> SidebarUnreadCounts:
+    account = viewer[0]
+    placements = db.execute(select(Subscription.id, Subscription.source_id, Subscription.folder_id)
+                            .where(Subscription.account == account)).all()
+    parents = dict(db.execute(select(Folder.id, Folder.parent_id)
+                              .where(Folder.account == account, Folder.kind == "feeds")).all())
+    unread = dict(db.execute(
+        select(FeedItem.source_id, func.count()).where(
+            FeedItem.source_id.in_({row.source_id for row in placements}),
+            timeline_items(account),
+            ~select(FeedRead.item_id).where(FeedRead.item_id == FeedItem.id, FeedRead.account == account).exists(),
+        ).group_by(FeedItem.source_id)
+    ).all())
+
+    # As in matching_placements, count a source just once in each combined timeline.
+    sources: dict[UUID, set[UUID]] = {folder: set() for folder in parents}
+    for _, source, folder in placements:
+        while folder in parents and source not in sources[folder]:
+            sources[folder].add(source)
+            folder = parents[folder]
+    return SidebarUnreadCounts(
+        subscriptions={row.id: unread.get(row.source_id, 0) for row in placements},
+        folders={folder: sum(unread.get(source, 0) for source in group) for folder, group in sources.items()},
+    )
 
 
 def lock_subscriptions(db: Session, account: str):
@@ -427,6 +480,24 @@ def subscribe(data: OrganizedSubscriptionInput, response: Response, viewer=Depen
     return result
 
 
+@router.get("/subscriptions/{subscription_id}/info")
+def subscription_info(subscription_id: UUID, viewer=Depends(viewer_session),
+                      db: Session = Depends(get_db)) -> SubscriptionInfo:
+    account = viewer[0]
+    # Use the same ordering and private restore visibility as the subscription timeline.
+    latest = select(FeedItem.sort_at).where(
+        FeedItem.source_id == Subscription.source_id, timeline_items(account),
+    ).order_by(FeedItem.sort_at.desc()).limit(1).scalar_subquery()
+    info = db.execute(select(
+        Subscription.created_at, FeedSource.last_success_at, latest.label("last_article_at"), FeedSource.error,
+    ).join_from(Subscription, FeedSource).where(
+        Subscription.id == subscription_id, Subscription.account == account,
+    )).mappings().one_or_none()
+    if info is None:
+        raise HTTPException(404, "Subscription not found.")
+    return SubscriptionInfo.model_validate(info)
+
+
 @router.delete("/subscriptions/{subscription_id}", status_code=204)
 def unsubscribe(subscription_id: UUID, viewer=Depends(viewer_session), db: Session = Depends(get_db)):
     account = viewer[0]
@@ -502,27 +573,42 @@ def publication_window(published_on: date | None = None,
         raise HTTPException(422, "Invalid publication date or time zone.") from None
 
 
-def read_feed_page(db: Session, account: str, subscription_id: UUID | None = None,
-                   unread: bool = False, folder_id: UUID | None = None, tag_ids: list[UUID] | None = None,
-                   snapshot: datetime | None = None, cursor: UUID | None = None, limit: int = 30,
-                   since: datetime | None = None, until: datetime | None = None,
-                   sort: Literal["newest", "oldest"] = "newest",
-                   published: tuple[datetime, datetime] | None = None, recent: bool = False) -> FeedPage:
-    if snapshot is None:
-        # Take the cutoff between committed ingestion batches so a new item cannot
-        # fall behind the cutoff while still invisible to the first page.
-        db.execute(text("SELECT pg_advisory_xact_lock_shared(:key)"), {"key": FEED_SNAPSHOT_LOCK})
-        snapshot = db.scalar(select(func.clock_timestamp()))
+ArticleSearch = Annotated[str, Query(max_length=200, pattern=r"^[^\x00]*$")]
+
+
+def timeline_query(account: str, subscription_id: UUID | None, folder_id: UUID | None, tag_ids: list[UUID] | None,
+                   published: tuple[datetime, datetime] | None, recent: bool, q: str):
     placements = matching_placements(account, subscription_id, folder_id, tag_ids)
     query = select(FeedItem, Subscription.id, SUBSCRIPTION_TITLE, FeedRead.read_at, Subscription.open_original, Subscription.use_reader_view, Subscription.use_browser_session, FeedSource.is_virtual).join_from(FeedItem,
         Subscription, account_items(account, subscription_id),
     ).join(FeedSource, FeedSource.id == FeedItem.source_id).outerjoin(
         FeedRead, and_(FeedRead.item_id == FeedItem.id, FeedRead.account == account),
-    ).where(FeedItem.received_at <= snapshot, Subscription.id.in_(placements), timeline_items(account))
-    order_time = FeedItem.sort_at
+    ).where(Subscription.id.in_(placements), timeline_items(account))
+    if term := q.strip():
+        query = query.where(or_(*(field.icontains(term, autoescape=True) for field in (
+            FeedItem.title, FeedItem.author, SUBSCRIPTION_TITLE, FeedItem.body,
+        ))))
     if recent:
         query = query.join(RecentFeedView, and_(RecentFeedView.account == account, RecentFeedView.item_id == FeedItem.id))
-        order_time = RecentFeedView.viewed_at
+    if published:
+        query = query.where(FeedItem.published_at >= published[0], FeedItem.published_at < published[1])
+    return query
+
+
+def read_feed_page(db: Session, account: str, subscription_id: UUID | None = None,
+                   unread: bool = False, folder_id: UUID | None = None, tag_ids: list[UUID] | None = None,
+                   snapshot: datetime | None = None, cursor: UUID | None = None, limit: int = 30,
+                   since: datetime | None = None, until: datetime | None = None,
+                   sort: Literal["newest", "oldest"] = "newest",
+                   published: tuple[datetime, datetime] | None = None, recent: bool = False, q: str = "") -> FeedPage:
+    if snapshot is None:
+        # Take the cutoff between committed ingestion batches so a new item cannot
+        # fall behind the cutoff while still invisible to the first page.
+        db.execute(text("SELECT pg_advisory_xact_lock_shared(:key)"), {"key": FEED_SNAPSHOT_LOCK})
+        snapshot = db.scalar(select(func.clock_timestamp()))
+    query = timeline_query(account, subscription_id, folder_id, tag_ids, published, recent, q)
+    query = query.where(FeedItem.received_at <= snapshot)
+    order_time = RecentFeedView.viewed_at if recent else FeedItem.sort_at
     if cursor:
         # Resolve the cursor before applying unread status, which may have changed since the last page.
         position = db.execute(query.with_only_columns(order_time, FeedItem.id).where(FeedItem.id == cursor)).one_or_none()
@@ -534,14 +620,16 @@ def read_feed_page(db: Session, account: str, subscription_id: UUID | None = Non
         query = query.where(FeedItem.sort_at >= since)
     if until:
         query = query.where(FeedItem.sort_at < until)
-    if published:
-        query = query.where(FeedItem.published_at >= published[0], FeedItem.published_at < published[1])
+    # Only the first page has the full view, before any cursor or page limit.
+    unread_items = query.where(FeedRead.read_at.is_(None))
+    unread_count = None if cursor else db.scalar(unread_items.with_only_columns(func.count(FeedItem.id)))
     if unread:
-        query = query.where(FeedRead.read_at.is_(None))
+        query = unread_items
     ordering = (order_time, FeedItem.id) if sort == "oldest" else (order_time.desc(), FeedItem.id.desc())
     rows = db.execute(query.order_by(*ordering).limit(limit + 1)).all()
     items = [item_view(*row) for row in rows[:limit]]
-    return FeedPage(items=items, snapshot=snapshot, next_cursor=items[-1].id if len(rows) > limit else None)
+    return FeedPage(items=items, snapshot=snapshot, unread_count=unread_count,
+                    next_cursor=items[-1].id if len(rows) > limit else None)
 
 
 @router.get("/feed-items")
@@ -549,28 +637,79 @@ def feed_items(subscription_id: UUID | None = None, unread: bool = False,
                folder_id: UUID | None = None, tag_id: list[UUID] | None = Query(None),
                snapshot: datetime | None = None, cursor: UUID | None = None,
                limit: int = Query(30, ge=1, le=100), sort: Literal["newest", "oldest"] = "newest",
-               recent: bool = False, published=Depends(publication_window),
-               viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> FeedPage:
-    return read_feed_page(db, viewer[0], subscription_id, unread, folder_id, tag_id, snapshot, cursor, limit,
-                          sort=sort, published=published, recent=recent)
+               recent: bool = False, q: ArticleSearch = "", published=Depends(publication_window),
+               viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> TimelinePage:
+    account = viewer[0]
+    page = read_feed_page(db, account, subscription_id, unread, folder_id, tag_id, snapshot, cursor, limit,
+                          sort=sort, published=published, recent=recent, q=q)
+    # Resolve all visible saves together, using the same identities as the Reader toggle.
+    keys = {item.id: feed_save_key(item.id, item.original_url, item.ai_generated)[0] for item in page.items}
+    saved = dict(db.execute(select(LibraryItem.identity, LibraryItem.id).where(
+        LibraryItem.account == account, LibraryItem.identity.in_(keys.values()),
+    )).all()) if keys else {}
+    return TimelinePage(**dict(page), library_ids={item: saved[key] for item, key in keys.items() if key in saved})
+
+
+@router.put("/feed-items/mark-all-read")
+def mark_all_read(snapshot: AwareDatetime, confirmed_count: Annotated[int, Query(ge=1)],
+                  subscription_id: UUID | None = None, folder_id: UUID | None = None,
+                  tag_id: list[UUID] | None = Query(None), recent: bool = False, q: ArticleSearch = "",
+                  older_than: Literal["today", "week", "30-days"] | None = None,
+                  published_on: date | None = None, time_zone: Annotated[str, Query(max_length=128)] = "UTC",
+                  viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> ReadBatch:
+    account = viewer[0]
+    published = publication_window(published_on, time_zone)
+    query = timeline_query(account, subscription_id, folder_id, tag_id, published, recent, q)
+    query = query.where(FeedItem.received_at <= snapshot)
+    if older_than:
+        # Use the timeline date (receipt for undated articles), independent of the snapshot's age.
+        now = datetime.now(UTC)
+        if older_than == "today":
+            try:
+                zone = ZoneInfo(time_zone)
+            except (ValueError, ZoneInfoNotFoundError):
+                raise HTTPException(422, "Invalid time zone.") from None
+            cutoff = datetime.combine(now.astimezone(zone).date(), datetime.min.time(), zone).astimezone(UTC)
+        else:
+            cutoff = now - timedelta(days=7 if older_than == "week" else 30)
+        query = query.where(FeedItem.sort_at < cutoff)
+    lock_organization(db, account, "feeds")
+    lock_subscriptions(db, account)
+    if recent:
+        query = query.where(RecentFeedView.viewed_at <= snapshot)
+    batch_id = uuid4()
+    # Insert only new statuses. Undo must preserve previously read articles and later manual changes.
+    unread = query.where(FeedRead.read_at.is_(None)).with_only_columns(
+        literal(account), FeedItem.id, literal(batch_id),
+    )
+    inserted = insert(FeedRead).from_select(
+        ["account", "item_id", "read_batch_id"], unread,
+    ).on_conflict_do_nothing().returning(FeedRead.item_id).cte()
+    count = db.scalar(select(func.count()).select_from(inserted))
+    if count > confirmed_count:
+        db.rollback()
+        raise HTTPException(409, "The unread count changed. Review the updated count and try again.")
+    db.commit()
+    return ReadBatch(batch_id=batch_id, count=count)
+
+
+@router.delete("/feed-items/read-batches/{batch_id}", status_code=204)
+def undo_mark_all_read(batch_id: UUID, viewer=Depends(viewer_session), db: Session = Depends(get_db)):
+    db.execute(delete(FeedRead).where(FeedRead.account == viewer[0], FeedRead.read_batch_id == batch_id))
+    db.commit()
+    return Response(status_code=204)
 
 
 @router.get("/feed-items/new-count")
 def new_items(after: datetime, subscription_id: UUID | None = None,
               folder_id: UUID | None = None, tag_id: list[UUID] | None = Query(None), unread: bool = False,
-              published=Depends(publication_window),
+              q: ArticleSearch = "", published=Depends(publication_window),
               viewer=Depends(viewer_session), db: Session = Depends(get_db)) -> NewItemCount:
-    query = select(func.count()).select_from(FeedItem).join(
-        Subscription, account_items(viewer[0], subscription_id),
-    ).where(FeedItem.received_at > after, timeline_items(viewer[0]),
-            Subscription.id.in_(matching_placements(viewer[0], subscription_id, folder_id, tag_id)))
-    if published:
-        query = query.where(FeedItem.published_at >= published[0], FeedItem.published_at < published[1])
+    query = timeline_query(viewer[0], subscription_id, folder_id, tag_id, published, False, q)
+    query = query.where(FeedItem.received_at > after)
     if unread:
-        query = query.where(~select(FeedRead.item_id).where(
-            FeedRead.item_id == FeedItem.id, FeedRead.account == viewer[0],
-        ).exists())
-    return NewItemCount(count=db.scalar(query))
+        query = query.where(FeedRead.read_at.is_(None))
+    return NewItemCount(count=db.scalar(query.with_only_columns(func.count(FeedItem.id))))
 
 
 def read_feed_article(db: Session, account: str, item_id: UUID, subscription_id: UUID | None = None) -> FeedArticle:
